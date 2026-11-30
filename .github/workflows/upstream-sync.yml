@@ -242,13 +242,14 @@ jobs:
         run: |
           NEW_TAG="$(jq -r .new_tag /tmp/check.json)"
           NEW_REL="$(jq -r .new_release /tmp/check.json)"
+          PKG_VER="$(awk -F':=' '/^PKG_VERSION/ {gsub(/[[:space:]]/, "", $2); print $2}' Makefile)"
           python3 tools/auto_sync.py finalize "$NEW_TAG" "$NEW_REL"
           git add -A
           git status --short
           if git diff --cached --quiet; then
             echo "::notice::补丁与载荷已是最新，跳过提交"
           else
-            git commit -m "chore: 重生成补丁与注入载荷（196-r${NEW_REL}）"
+            git commit -m "chore: 重生成补丁与注入载荷（${PKG_VER}-r${NEW_REL}）"
           fi
 
       - name: 推送到 main

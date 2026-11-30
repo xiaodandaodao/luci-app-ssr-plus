@@ -104,6 +104,14 @@ def read_release():
     return m.group(1)
 
 
+def read_pkg_version():
+    txt = (ROOT / "Makefile").read_text(encoding="utf-8")
+    m = re.search(r"(?m)^\s*PKG_VERSION\s*:?=\s*(\d+)\s*$", txt)
+    if not m:
+        raise SyncError("Makefile 里找不到 PKG_VERSION")
+    return m.group(1)
+
+
 def upstream_tags():
     """列出上游所有形如 v<num>[.<num>] 的 tag，按版本号升序。"""
     tags = set()
@@ -204,11 +212,10 @@ def cmd_check(args):
         emit_check(result, args)
         return EXIT_NOCHANGE
 
-    # 版本号：上游 v196.20 → 2001（<上游 release><两位本方修订序>）
-    cand = nkey[1] * 100 + 1
-    if cand <= int(cur_release):
-        raise SyncError("算出来的 PKG_RELEASE %d 不大于当前 %s —— 换 tag 或先手工推进版本"
-                        % (cand, cur_release))
+    # 版本号：<上游 release><两位本方修订序>，但在跨大版本后沿用当前前缀，
+    # 保证 PKG_RELEASE 始终单调递增（v198.2 之后是 2001/2002，v198.5 → 2005）。
+    prefix = int(cur_release) // 100
+    cand = max(prefix * 100 + nkey[1], int(cur_release) + 1)
     new_release = str(cand)
 
     ours = our_changes(base)
@@ -220,8 +227,8 @@ def cmd_check(args):
         "new_tag": new,
         "current_release": cur_release,
         "new_release": new_release,
-        "pkg_version": "196",
-        "tag_name": "v196-r%s" % new_release,
+        "pkg_version": read_pkg_version(),
+        "tag_name": "v%s-r%s" % (read_pkg_version(), new_release),
         "changed_files": changed,
         "our_files": sorted(ours),
         "overlap_files": overlap,
@@ -393,8 +400,9 @@ def refresh_docs(old_base, new_base, old_release, new_release):
     只动「数字型事实」：基线 tag、包版本串、PKG_RELEASE 数字。
     README 的版本对照表是历史记录，单独走 split_table / bump_table，不参与全文替换。
     """
-    old_pkg = "196-r%s" % old_release
-    new_pkg = "196-r%s" % new_release
+    pkg_version = read_pkg_version()
+    old_pkg = "%s-r%s" % (pkg_version, old_release)
+    new_pkg = "%s-r%s" % (pkg_version, new_release)
     touched = []
     for rel in DOC_FILES:
         f = ROOT / rel
