@@ -96,6 +96,16 @@ local current_sid = self.map:get(section, "global_server") or "nil"
 							<br />
 							<%:Example%>: <code>DOMAIN-SUFFIX,mypikpak.com,HK</code> &nbsp; <code>DOMAIN-KEYWORD,dl-a10b-,DIRECT</code>
 						</div>
+						<fieldset class="ssr-service-split" id="ssr-service-split">
+							<legend class="ssr-service-split-legend"><%:Service split routing%> <span class="ssr-service-split-tag"><%:like NeoHomeProxy%></span></legend>
+							<div class="scui-rules-note"><%:Pick an outbound for each service. One GEOSITE rule per service is generated into the box below; leave untouched to skip.%></div>
+							<div class="ssr-service-split-grid" id="ssr-service-split-grid"></div>
+							<div class="ssr-service-split-actions">
+								<input type="button" id="ssr-service-split-apply" class="btn cbi-button cbi-button-apply" value="<%:Generate service rules%>" />
+								<input type="button" id="ssr-service-split-default" class="btn cbi-button" value="<%:Auto-pick fastest group%>" />
+								<span class="ssr-service-split-hint" id="ssr-service-split-hint"></span>
+							</div>
+						</fieldset>
 						<textarea id="ssr-clash-domain-rules-input" spellcheck="false" rows="14" placeholder="DOMAIN-SUFFIX,example.com,HK&#10;DOMAIN-KEYWORD,ads-,REJECT"></textarea>
 						<div class="ssr-domain-rules-tools">
 							<input type="button" id="ssr-clash-domain-rules-template" class="btn cbi-button" value="<%:Insert PikPak Template%>" />
@@ -325,6 +335,73 @@ local current_sid = self.map:get(section, "global_server") or "nil"
 		font-size: 12px;
 		color: var(--scui-muted);
 		word-break: break-all;
+	}
+
+	/* 服务分流配置器：仿 NeoHomeProxy 的按服务选出口 */
+	#ssr-clash-pane-domainrules .ssr-service-split {
+		margin: 0;
+		padding: 12px 14px 14px;
+		border: 1px solid var(--scui-line);
+		border-radius: 10px;
+		background: var(--scui-surface);
+	}
+	#ssr-clash-pane-domainrules .ssr-service-split-legend {
+		padding: 0 6px;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--scui-fg);
+	}
+	#ssr-clash-pane-domainrules .ssr-service-split-tag {
+		margin-left: 6px;
+		padding: 1px 7px;
+		border-radius: 10px;
+		background: var(--scui-accent-ring);
+		color: var(--scui-accent);
+		font-size: 11px;
+		font-weight: 400;
+	}
+	#ssr-clash-pane-domainrules .ssr-service-split .scui-rules-note {
+		margin: 4px 0 10px;
+	}
+	#ssr-clash-pane-domainrules .ssr-service-split-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+		gap: 8px 14px;
+	}
+	#ssr-clash-pane-domainrules .ssr-service-split-row {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-width: 0;
+	}
+	#ssr-clash-pane-domainrules .ssr-service-split-label {
+		flex: 0 0 92px;
+		font-size: 12.5px;
+		color: var(--scui-fg);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	#ssr-clash-pane-domainrules .ssr-service-split-select {
+		flex: 1 1 auto;
+		min-width: 0;
+		padding: 5px 8px;
+		border: 1px solid var(--scui-line-strong);
+		border-radius: 6px;
+		background: var(--scui-surface-2);
+		color: var(--scui-fg);
+		font-size: 12.5px;
+	}
+	#ssr-clash-pane-domainrules .ssr-service-split-actions {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		flex-wrap: wrap;
+		margin-top: 12px;
+	}
+	#ssr-clash-pane-domainrules .ssr-service-split-hint {
+		font-size: 12px;
+		color: var(--scui-muted);
 	}
 
 	@media (max-width: 900px) {
@@ -1021,6 +1098,193 @@ if (typeof(window.ssrClashResetDefaults) !== "function") {
 		return false;
 	}
 
+	// ------------------------------------------------------------ 服务分流配置器（仿 NeoHomeProxy）
+	// 每项：key + geosite 标签 + 显示名。GEOSITE 标签取自 v2ray-geosite / meta-rules-dat，
+	// 与 NeoHomeProxy 的 app_rule 内置服务一一对应。
+	var SERVICE_SPLIT_DEFS = [
+		{ key: 'youtube',   geosite: 'youtube',         label: 'YouTube' },
+		{ key: 'tiktok',    geosite: 'tiktok',          label: 'TikTok' },
+		{ key: 'telegram',  geosite: 'telegram',        label: 'Telegram' },
+		{ key: 'twitter',   geosite: 'twitter',         label: 'Twitter / X' },
+		{ key: 'google',    geosite: 'google',          label: 'Google' },
+		{ key: 'cloudflare', geosite: 'cloudflare',     label: 'Cloudflare' },
+		{ key: 'github',    geosite: 'github',          label: 'GitHub' },
+		{ key: 'ai_noncn',  geosite: 'category-ai-!cn', label: '<%:AI Services (Non-Mainland China)%>' }
+	];
+	var SERVICE_SPLIT_SKIP = '__skip__';
+	var SERVICE_SPLIT_MARK = '# --- neo service split ---';
+
+	function serviceSplitGrid() {
+		return $('ssr-service-split-grid');
+	}
+
+	function setServiceSplitHint(text) {
+		var el = $('ssr-service-split-hint');
+		if (el) {
+			el.textContent = text || '';
+		}
+	}
+
+	// 用运行时的策略列表重建每个服务的出口下拉。保留用户已选的值。
+	function renderServiceSplitSelects() {
+		var grid = serviceSplitGrid();
+		if (!grid) {
+			return;
+		}
+		var existing = {};
+		var old = grid.querySelectorAll('select');
+		var k;
+		for (k = 0; k < old.length; k++) {
+			existing[old[k].getAttribute('data-key')] = old[k].value;
+		}
+
+		grid.innerHTML = '';
+		var i, j, row, label, select, opt;
+		for (i = 0; i < SERVICE_SPLIT_DEFS.length; i++) {
+			var def = SERVICE_SPLIT_DEFS[i];
+
+			row = document.createElement('div');
+			row.className = 'ssr-service-split-row';
+
+			label = document.createElement('span');
+			label.className = 'ssr-service-split-label';
+			label.textContent = def.label;
+			label.title = def.label;
+
+			select = document.createElement('select');
+			select.className = 'ssr-service-split-select';
+			select.setAttribute('data-key', def.key);
+
+			opt = document.createElement('option');
+			opt.value = SERVICE_SPLIT_SKIP;
+			opt.textContent = '<%:Do not route%>';
+			select.appendChild(opt);
+
+			for (j = 0; j < domainRulesPolicies.length; j++) {
+				opt = document.createElement('option');
+				opt.value = domainRulesPolicies[j];
+				opt.textContent = domainRulesPolicies[j];
+				select.appendChild(opt);
+			}
+
+			if (typeof existing[def.key] !== 'undefined') {
+				select.value = existing[def.key];
+			} else {
+				select.value = SERVICE_SPLIT_SKIP;
+			}
+
+			row.appendChild(label);
+			row.appendChild(select);
+			grid.appendChild(row);
+		}
+	}
+
+	// 去掉文本框里由本配置器生成的旧服务段落，避免重复叠加。
+	function stripOldServiceRules(text) {
+		var lines = text.split(/\r?\n/);
+		var out = [];
+		var skipping = false;
+		var i;
+		for (i = 0; i < lines.length; i++) {
+			if (lines[i].indexOf(SERVICE_SPLIT_MARK) >= 0) {
+				skipping = true;
+				continue;
+			}
+			if (skipping) {
+				if (lines[i].indexOf('# ==== end neo service split ====') >= 0) {
+					skipping = false;
+				}
+				continue;
+			}
+			out.push(lines[i]);
+		}
+		return out.join('\n').replace(/\s+$/, '');
+	}
+
+	function generateServiceRules() {
+		var box = domainRulesInput();
+		if (!box) {
+			return false;
+		}
+		var grid = serviceSplitGrid();
+		var selects = grid ? grid.querySelectorAll('select') : [];
+		if (!selects.length) {
+			setServiceSplitHint('<%:No policy available. Apply a Clash node first.%>');
+			return false;
+		}
+
+		var chosen = [];
+		var i, j, def, select;
+		for (i = 0; i < SERVICE_SPLIT_DEFS.length; i++) {
+			def = SERVICE_SPLIT_DEFS[i];
+			select = null;
+			for (j = 0; j < selects.length; j++) {
+				if (selects[j].getAttribute('data-key') === def.key) {
+					select = selects[j];
+					break;
+				}
+			}
+			if (select && select.value !== SERVICE_SPLIT_SKIP) {
+				chosen.push({ def: def, policy: select.value });
+			}
+		}
+
+		if (!chosen.length) {
+			setServiceSplitHint('<%:No service selected.%>');
+			return false;
+		}
+
+		var head = stripOldServiceRules(box.value);
+		var rules = [ SERVICE_SPLIT_MARK ];
+		for (i = 0; i < chosen.length; i++) {
+			rules.push('GEOSITE,' + chosen[i].def.geosite + ',' + chosen[i].policy);
+		}
+		rules.push('# ==== end neo service split ====');
+
+		box.value = head + (head === '' ? '' : '\n\n') + rules.join('\n') + '\n';
+		setServiceSplitHint('<%:Generated%> ' + chosen.length + ' <%:rules. Click Save to apply.%>');
+		return false;
+	}
+
+	// 为每个服务自动挑选第一个 urltest / 自动选择组，省去逐个手选。
+	function autoPickServiceGroups() {
+		var grid = serviceSplitGrid();
+		var selects = grid ? grid.querySelectorAll('select') : [];
+		if (!selects.length || !domainRulesPolicies.length) {
+			setServiceSplitHint('<%:No policy available. Apply a Clash node first.%>');
+			return false;
+		}
+
+		var auto = '';
+		var i;
+		// ♻️ 是本 fork 给 url-test 影子组的前缀，优先选它；否则退回任意非 DIRECT/REJECT 组。
+		for (i = 0; i < domainRulesPolicies.length; i++) {
+			if (domainRulesPolicies[i].indexOf('♻️') === 0) {
+				auto = domainRulesPolicies[i];
+				break;
+			}
+		}
+		if (!auto) {
+			for (i = 0; i < domainRulesPolicies.length; i++) {
+				var name = domainRulesPolicies[i];
+				if (name !== 'DIRECT' && name !== 'REJECT') {
+					auto = name;
+					break;
+				}
+			}
+		}
+		if (!auto) {
+			setServiceSplitHint('<%:No usable policy found.%>');
+			return false;
+		}
+
+		for (i = 0; i < selects.length; i++) {
+			selects[i].value = auto;
+		}
+		setServiceSplitHint('<%:All services set to%> ' + auto + '.');
+		return false;
+	}
+
 	function openDomainRulesPanel(sid) {
 		currentEditorSid = sid;
 		setPanelStatus('<%:Loading...%>', 'busy');
@@ -1035,6 +1299,7 @@ if (typeof(window.ssrClashResetDefaults) !== "function") {
 			}
 
 			domainRulesPolicies = normalizeList(result.policies);
+			renderServiceSplitSelects();
 			var box = domainRulesInput();
 			if (box) {
 				box.value = result.rules || '';
@@ -1267,6 +1532,16 @@ if (typeof(window.ssrClashResetDefaults) !== "function") {
 		var domainTemplateBtn = $('ssr-clash-domain-rules-template');
 		if (domainTemplateBtn) {
 			domainTemplateBtn.onclick = insertPikpakTemplate;
+		}
+
+		var serviceSplitApplyBtn = $('ssr-service-split-apply');
+		if (serviceSplitApplyBtn) {
+			serviceSplitApplyBtn.onclick = generateServiceRules;
+		}
+
+		var serviceSplitDefaultBtn = $('ssr-service-split-default');
+		if (serviceSplitDefaultBtn) {
+			serviceSplitDefaultBtn.onclick = autoPickServiceGroups;
 		}
 
 		var domainSaveBtn = $('ssr-clash-domain-rules-save');

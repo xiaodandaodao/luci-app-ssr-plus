@@ -1,22 +1,22 @@
 diff --git a/Makefile b/Makefile
-index af5a2ae..0c121d6 100644
+index d35bc83..a716117 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -4,7 +4,11 @@ LUCI_TITLE:=luci-app-ssr-plus
  LUCI_PKGARCH:=all
  PKG_NAME:=luci-app-ssr-plus
  PKG_VERSION:=198
--PKG_RELEASE:=2
+-PKG_RELEASE:=5
 +# PKG_RELEASE 编码规则：<上游 release><两位本方修订序>
-+#   上游 v198.2 的第 1 版 = 2001；同一基线上的下一次修订 = 2002。
++#   上游 v198.5 的第 1 版 = 2005；同一基线上的下一次修订 = 2006。
 +#   必须是纯数字且单调递增 —— apk 的 "-r" 后只接受整数（RE13 这类写法会被 mkpkg 拒绝），
 +#   数字编码同时保证 opkg/apk 都会把它判定为「比旧版新」的升级。
-+PKG_RELEASE:=2001
++PKG_RELEASE:=2005
  
  PKG_CONFIG_DEPENDS:= \
  	CONFIG_PACKAGE_$(PKG_NAME)_Iptables_Transparent_Proxy \
 diff --git a/luasrc/controller/shadowsocksr.lua b/luasrc/controller/shadowsocksr.lua
-index 1869b48..2084369 100644
+index eefb088..79c748d 100644
 --- a/luasrc/controller/shadowsocksr.lua
 +++ b/luasrc/controller/shadowsocksr.lua
 @@ -17,6 +17,33 @@ local COMPONENT_HELPER = "/usr/share/shadowsocksr/update_components.sh"
@@ -53,7 +53,7 @@ index 1869b48..2084369 100644
  local SUPPORTED_COMPONENTS = {
  	mainprogram = true,
  	xray = true,
-@@ -464,14 +491,23 @@ local function resolve_active_clash_sid(sid)
+@@ -463,14 +490,23 @@ local function resolve_active_clash_sid(sid)
  	return nil
  end
  
@@ -79,7 +79,7 @@ index 1869b48..2084369 100644
  		luci.util.shellquote("Content-Type: application/json"),
  		luci.util.shellquote("Authorization: Bearer " .. secret),
  		method,
-@@ -516,6 +552,124 @@ local function parse_clash_groups(raw)
+@@ -515,6 +551,124 @@ local function parse_clash_groups(raw)
  	return groups
  end
  
@@ -204,7 +204,7 @@ index 1869b48..2084369 100644
  local function parse_kv_output(raw)
  	local data = {}
  	for line in tostring(raw or ""):gmatch("[^\r\n]+") do
-@@ -679,9 +833,14 @@ function index()
+@@ -678,9 +832,14 @@ function index()
  	entry({"admin", "services", "shadowsocksr", "delete"}, call("act_delete"))
  	entry({"admin", "services", "shadowsocksr", "clash_panel"}, call("clash_panel")).leaf = true
  	entry({"admin", "services", "shadowsocksr", "clash_groups"}, call("clash_groups")).leaf = true
@@ -219,7 +219,7 @@ index 1869b48..2084369 100644
  	entry({"admin", "services", "shadowsocksr", "clash_client_policies"}, call("clash_client_policies")).leaf = true
  	entry({"admin", "services", "shadowsocksr", "clash_client_rule_save"}, call("clash_client_rule_save")).leaf = true
  	entry({"admin", "services", "shadowsocksr", "clash_client_rule_clear"}, call("clash_client_rule_clear")).leaf = true
-@@ -1101,19 +1260,83 @@ end
+@@ -1100,19 +1259,83 @@ end
  function clash_groups()
  	local sid = luci.http.formvalue("sid")
  	local groups = {}
@@ -307,7 +307,7 @@ index 1869b48..2084369 100644
  	})
  end
  
-@@ -1192,6 +1415,287 @@ function clash_reset_defaults()
+@@ -1191,6 +1414,287 @@ function clash_reset_defaults()
  	})
  end
  
@@ -2158,10 +2158,10 @@ index 0000000..59de39d
 +})();
 +</script>
 diff --git a/luasrc/view/shadowsocksr/clash_main_panel.htm b/luasrc/view/shadowsocksr/clash_main_panel.htm
-index 9a0f845..0d5843d 100644
+index 9a0f845..be29176 100644
 --- a/luasrc/view/shadowsocksr/clash_main_panel.htm
 +++ b/luasrc/view/shadowsocksr/clash_main_panel.htm
-@@ -4,1124 +4,1317 @@ local clash_nodes = self.clash_nodes or {}
+@@ -4,1124 +4,1592 @@ local clash_nodes = self.clash_nodes or {}
  local current_sid = self.map:get(section, "global_server") or "nil"
  -%>
  <div id="ssr-clash-main-panel-wrap">
@@ -2176,6 +2176,26 @@ index 9a0f845..0d5843d 100644
 -			--ssr-clash-field-bg: #ffffff;
 -			--ssr-clash-field-fg: #333333;
 -			--ssr-clash-field-border: #d0d0d0;
+-		}
+-
+-		html[data-darkmode="true"] #ssr-clash-main-panel-wrap {
+-			--ssr-clash-modal-bg: #121212;
+-			--ssr-clash-modal-fg: #f5f5f5;
+-			--ssr-clash-modal-muted: #b7b7b7;
+-			--ssr-clash-modal-border: rgba(255, 255, 255, 0.08);
+-			--ssr-clash-modal-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+-			--ssr-clash-mask-bg: rgba(0, 0, 0, 0.62);
+-			--ssr-clash-field-bg: #1f1f1f;
+-			--ssr-clash-field-fg: #f3f3f3;
+-			--ssr-clash-field-border: #3a3a3a;
+-		}
+-
+-		#ssr-clash-modal-mask {
+-			display: none;
+-			position: fixed;
+-			inset: 0;
+-			background: var(--ssr-clash-mask-bg);
+-			z-index: 2000;
 -		}
 +	<div id="ssr-clash-main-buttons">
 +		<input
@@ -2201,16 +2221,23 @@ index 9a0f845..0d5843d 100644
 +			data-sid="<%=current_sid%>" />
 +	</div>
  
--		html[data-darkmode="true"] #ssr-clash-main-panel-wrap {
--			--ssr-clash-modal-bg: #121212;
--			--ssr-clash-modal-fg: #f5f5f5;
--			--ssr-clash-modal-muted: #b7b7b7;
--			--ssr-clash-modal-border: rgba(255, 255, 255, 0.08);
--			--ssr-clash-modal-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
--			--ssr-clash-mask-bg: rgba(0, 0, 0, 0.62);
--			--ssr-clash-field-bg: #1f1f1f;
--			--ssr-clash-field-fg: #f3f3f3;
--			--ssr-clash-field-border: #3a3a3a;
+-		#ssr-clash-modal {
+-			display: none;
+-			position: fixed;
+-			top: 50%;
+-			left: 50%;
+-			transform: translate(-50%, -50%);
+-			width: min(1080px, calc(100vw - 32px));
+-			min-height: min(570px, calc(100vh - 48px));
+-			max-height: min(645px, calc(100vh - 48px));
+-			overflow: auto;
+-			background: var(--ssr-clash-modal-bg);
+-			color: var(--ssr-clash-modal-fg);
+-			border-radius: 10px;
+-			box-shadow: var(--ssr-clash-modal-shadow);
+-			border: 1px solid var(--ssr-clash-modal-border);
+-			z-index: 2001;
+-			padding: 12px 16px 14px;
 -		}
 +	<div id="ssr-clash-modal-mask"></div>
 +	<div id="ssr-clash-modal" class="ssr-clash-ui" role="dialog" aria-modal="true" aria-labelledby="ssr-clash-modal-title">
@@ -2280,6 +2307,16 @@ index 9a0f845..0d5843d 100644
 +							<br />
 +							<%:Example%>: <code>DOMAIN-SUFFIX,mypikpak.com,HK</code> &nbsp; <code>DOMAIN-KEYWORD,dl-a10b-,DIRECT</code>
 +						</div>
++						<fieldset class="ssr-service-split" id="ssr-service-split">
++							<legend class="ssr-service-split-legend"><%:Service split routing%> <span class="ssr-service-split-tag"><%:like NeoHomeProxy%></span></legend>
++							<div class="scui-rules-note"><%:Pick an outbound for each service. One GEOSITE rule per service is generated into the box below; leave untouched to skip.%></div>
++							<div class="ssr-service-split-grid" id="ssr-service-split-grid"></div>
++							<div class="ssr-service-split-actions">
++								<input type="button" id="ssr-service-split-apply" class="btn cbi-button cbi-button-apply" value="<%:Generate service rules%>" />
++								<input type="button" id="ssr-service-split-default" class="btn cbi-button" value="<%:Auto-pick fastest group%>" />
++								<span class="ssr-service-split-hint" id="ssr-service-split-hint"></span>
++							</div>
++						</fieldset>
 +						<textarea id="ssr-clash-domain-rules-input" spellcheck="false" rows="14" placeholder="DOMAIN-SUFFIX,example.com,HK&#10;DOMAIN-KEYWORD,ads-,REJECT"></textarea>
 +						<div class="ssr-domain-rules-tools">
 +							<input type="button" id="ssr-clash-domain-rules-template" class="btn cbi-button" value="<%:Insert PikPak Template%>" />
@@ -2297,43 +2334,30 @@ index 9a0f845..0d5843d 100644
 +	</div>
 +</div>
  
--		#ssr-clash-modal-mask {
--			display: none;
--			position: fixed;
--			inset: 0;
--			background: var(--ssr-clash-mask-bg);
--			z-index: 2000;
--		}
-+<%+shadowsocksr/clash_groups_ui%>
- 
--		#ssr-clash-modal {
--			display: none;
--			position: fixed;
--			top: 50%;
--			left: 50%;
--			transform: translate(-50%, -50%);
--			width: min(1080px, calc(100vw - 32px));
--			min-height: min(570px, calc(100vh - 48px));
--			max-height: min(645px, calc(100vh - 48px));
--			overflow: auto;
--			background: var(--ssr-clash-modal-bg);
--			color: var(--ssr-clash-modal-fg);
--			border-radius: 10px;
--			box-shadow: var(--ssr-clash-modal-shadow);
--			border: 1px solid var(--ssr-clash-modal-border);
--			z-index: 2001;
--			padding: 12px 16px 14px;
--		}
-+<style type="text/css">
-+	#ssr-clash-main-panel-wrap { --ssr-clash-mask-bg: rgba(15, 20, 34, 0.42); }
-+	html[data-darkmode="true"] #ssr-clash-main-panel-wrap { --ssr-clash-mask-bg: rgba(0, 0, 0, 0.66); }
- 
 -		#ssr-clash-modal-header {
 -			display: flex;
 -			align-items: center;
 -			justify-content: space-between;
 -			gap: 12px;
 -			margin-bottom: 10px;
+-		}
++<%+shadowsocksr/clash_groups_ui%>
+ 
+-		#ssr-clash-modal-heading {
+-			display: flex;
+-			align-items: center;
+-			gap: 12px;
+-			min-width: 0;
+-		}
++<style type="text/css">
++	#ssr-clash-main-panel-wrap { --ssr-clash-mask-bg: rgba(15, 20, 34, 0.42); }
++	html[data-darkmode="true"] #ssr-clash-main-panel-wrap { --ssr-clash-mask-bg: rgba(0, 0, 0, 0.66); }
+ 
+-		#ssr-clash-modal-title {
+-			font-size: 17px;
+-			font-weight: 600;
+-			color: var(--ssr-clash-modal-fg);
+-			white-space: nowrap;
 -		}
 +	#ssr-clash-modal-mask {
 +		display: none;
@@ -2344,11 +2368,14 @@ index 9a0f845..0d5843d 100644
 +		z-index: 2000;
 +	}
  
--		#ssr-clash-modal-heading {
+-		#ssr-clash-modal-actions {
 -			display: flex;
 -			align-items: center;
--			gap: 12px;
--			min-width: 0;
+-			justify-content: center;
+-			gap: 8px;
+-			flex-wrap: wrap;
+-			margin: 0;
+-			flex: 1 1 auto;
 -		}
 +	#ssr-clash-modal {
 +		display: none;
@@ -2371,11 +2398,8 @@ index 9a0f845..0d5843d 100644
 +		box-shadow: 0 36px 90px -28px rgba(0, 0, 0, 0.9), 0 2px 10px rgba(0, 0, 0, 0.5);
 +	}
  
--		#ssr-clash-modal-title {
--			font-size: 17px;
--			font-weight: 600;
--			color: var(--ssr-clash-modal-fg);
--			white-space: nowrap;
+-		#ssr-clash-modal-header #ssr-clash-rules-add {
+-			margin-left: 8px;
 +	@media (max-width: 900px) {
 +		#ssr-clash-modal {
 +			top: 8px;
@@ -2389,14 +2413,11 @@ index 9a0f845..0d5843d 100644
 +		#ssr-clash-modal .scui-modal-body { padding: 10px 12px 14px; }
 +	}
  
--		#ssr-clash-modal-actions {
--			display: flex;
--			align-items: center;
--			justify-content: center;
--			gap: 8px;
--			flex-wrap: wrap;
+-		#ssr-clash-modal-status {
 -			margin: 0;
--			flex: 1 1 auto;
+-			color: var(--ssr-clash-modal-muted);
+-			font-size: 14px;
+-			white-space: nowrap;
 -		}
 +	/* ------------------------------------------------------- 左侧页签导航 */
 +	#ssr-clash-modal .scui-modal-body.scui-has-nav {
@@ -2405,8 +2426,8 @@ index 9a0f845..0d5843d 100644
 +		gap: 16px;
 +	}
  
--		#ssr-clash-modal-header #ssr-clash-rules-add {
--			margin-left: 8px;
+-		#ssr-clash-modal-groups .cbi-value-title {
+-			color: var(--ssr-clash-modal-muted);
 -		}
 +	#ssr-clash-modal .scui-nav {
 +		flex: 0 0 168px;
@@ -2417,11 +2438,8 @@ index 9a0f845..0d5843d 100644
 +		top: 0;
 +	}
  
--		#ssr-clash-modal-status {
--			margin: 0;
--			color: var(--ssr-clash-modal-muted);
--			font-size: 14px;
--			white-space: nowrap;
+-		#ssr-clash-client-rules {
+-			display: none;
 -		}
 +	#ssr-clash-modal .scui-nav-item {
 +		display: flex;
@@ -2450,10 +2468,7 @@ index 9a0f845..0d5843d 100644
 +		color: var(--scui-accent);
 +		font-weight: 600;
 +	}
- 
--		#ssr-clash-modal-groups .cbi-value-title {
--			color: var(--ssr-clash-modal-muted);
--		}
++
 +	#ssr-clash-modal .scui-nav-ico {
 +		display: inline-flex;
 +		align-items: center;
@@ -2523,10 +2538,7 @@ index 9a0f845..0d5843d 100644
 +		border-color: var(--scui-accent);
 +		color: #fff;
 +	}
- 
--		#ssr-clash-client-rules {
--			display: none;
--		}
++
 +	/* 自定义域名规则页签 */
 +	#ssr-clash-pane-domainrules .ssr-domain-rules { display: flex; flex-direction: column; gap: 10px; }
 +	/* 变量只能取 clash_groups_ui.htm 里真实定义过的那套（--scui-line-strong /
@@ -2576,6 +2588,73 @@ index 9a0f845..0d5843d 100644
 +		font-size: 12px;
 +		color: var(--scui-muted);
 +		word-break: break-all;
++	}
++
++	/* 服务分流配置器：仿 NeoHomeProxy 的按服务选出口 */
++	#ssr-clash-pane-domainrules .ssr-service-split {
++		margin: 0;
++		padding: 12px 14px 14px;
++		border: 1px solid var(--scui-line);
++		border-radius: 10px;
++		background: var(--scui-surface);
++	}
++	#ssr-clash-pane-domainrules .ssr-service-split-legend {
++		padding: 0 6px;
++		font-size: 13px;
++		font-weight: 600;
++		color: var(--scui-fg);
++	}
++	#ssr-clash-pane-domainrules .ssr-service-split-tag {
++		margin-left: 6px;
++		padding: 1px 7px;
++		border-radius: 10px;
++		background: var(--scui-accent-ring);
++		color: var(--scui-accent);
++		font-size: 11px;
++		font-weight: 400;
++	}
++	#ssr-clash-pane-domainrules .ssr-service-split .scui-rules-note {
++		margin: 4px 0 10px;
++	}
++	#ssr-clash-pane-domainrules .ssr-service-split-grid {
++		display: grid;
++		grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
++		gap: 8px 14px;
++	}
++	#ssr-clash-pane-domainrules .ssr-service-split-row {
++		display: flex;
++		align-items: center;
++		gap: 8px;
++		min-width: 0;
++	}
++	#ssr-clash-pane-domainrules .ssr-service-split-label {
++		flex: 0 0 92px;
++		font-size: 12.5px;
++		color: var(--scui-fg);
++		white-space: nowrap;
++		overflow: hidden;
++		text-overflow: ellipsis;
++	}
++	#ssr-clash-pane-domainrules .ssr-service-split-select {
++		flex: 1 1 auto;
++		min-width: 0;
++		padding: 5px 8px;
++		border: 1px solid var(--scui-line-strong);
++		border-radius: 6px;
++		background: var(--scui-surface-2);
++		color: var(--scui-fg);
++		font-size: 12.5px;
++	}
++	#ssr-clash-pane-domainrules .ssr-service-split-actions {
++		display: flex;
++		align-items: center;
++		gap: 10px;
++		flex-wrap: wrap;
++		margin-top: 12px;
++	}
++	#ssr-clash-pane-domainrules .ssr-service-split-hint {
++		font-size: 12px;
++		color: var(--scui-muted);
 +	}
  
 -		#ssr-clash-client-rules table {
@@ -2639,35 +2718,14 @@ index 9a0f845..0d5843d 100644
 -			border: 1px solid var(--ssr-clash-field-border) !important;
 -			box-shadow: none;
 -			box-sizing: border-box;
--		}
 +			var xhr = new XMLHttpRequest();
 +			var payload = encode(data);
 +			var finalUrl = url;
- 
--		#ssr-clash-client-rules .ssr-client-input-wrap {
--			position: relative;
--			z-index: 50;
--		}
++
 +			if (lower === 'get' && payload) {
 +				finalUrl += (url.indexOf('?') === -1 ? '?' : '&') + payload;
 +			}
- 
--		#ssr-clash-client-rules .ssr-client-suggest {
--			display: none;
--			position: absolute;
--			left: 0;
--			right: 0;
--			top: calc(100% + 4px);
--			z-index: 2005;
--			max-height: 240px;
--			overflow: auto;
--			background: var(--ssr-clash-field-bg);
--			color: var(--ssr-clash-field-fg);
--			border: 1px solid var(--ssr-clash-field-border);
--			border-radius: 8px;
--			box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
--			min-width: 100%;
--		}
++
 +			xhr.open(method, finalUrl, true);
 +			xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
 +			if (lower !== 'get') {
@@ -2675,29 +2733,20 @@ index 9a0f845..0d5843d 100644
 +			}
 +			xhr.onreadystatechange = function() {
 +				if (xhr.readyState !== 4) return;
- 
--		#ssr-clash-client-rules .ssr-client-suggest.is-open {
--			display: block;
--		}
++
 +				var rv = null;
 +				try {
 +					rv = JSON.parse(xhr.responseText || 'null');
 +				} catch (e) {}
- 
--		#ssr-clash-client-rules tr:has(.ssr-client-suggest.is-open),
--		#ssr-clash-client-rules td:has(.ssr-client-suggest.is-open) {
--			z-index: 60;
++
 +				if (callback) callback(xhr, rv);
 +			};
 +			xhr.send(lower === 'get' ? null : payload);
  		}
  
--		#ssr-clash-client-rules .ssr-client-suggest-item {
--			padding: 10px 12px;
--			cursor: pointer;
--			line-height: 1.35;
--			word-break: break-all;
--		}
+-		#ssr-clash-client-rules .ssr-client-input-wrap {
+-			position: relative;
+-			z-index: 50;
 +		return {
 +			get: function(url, data, callback) {
 +				return request('GET', url, data, callback);
@@ -2730,20 +2779,13 @@ index 9a0f845..0d5843d 100644
 +		return false;
 +	}
 +}
- 
--		#ssr-clash-client-rules .ssr-client-suggest-item:hover,
--		#ssr-clash-client-rules .ssr-client-suggest-item.active {
--			background: rgba(31, 111, 235, 0.12);
++
 +if (typeof(window.ssrClashResetDefaults) !== "function") {
 +	window.ssrClashResetDefaults = function(btn, sid) {
 +		var original = btn.value;
 +		if (!window.confirm('<%:Reset saved Mihomo proxy-group selections and restore YAML defaults?%>')) {
 +			return false;
  		}
--
--		#ssr-clash-client-rules option {
--			background: var(--ssr-clash-field-bg);
--			color: var(--ssr-clash-field-fg);
 +		btn.disabled = true;
 +		btn.value = '<%:Resetting Defaults...%>';
 +		window.ssrXHR.get('<%=luci.dispatcher.build_url("admin", "services", "shadowsocksr", "clash_reset_defaults")%>', {
@@ -2813,13 +2855,24 @@ index 9a0f845..0d5843d 100644
 +		var node = $(id);
 +		if (node) {
 +			node.style.display = visible ? '' : 'none';
- 		}
++		}
 +	}
  
--		#ssr-clash-client-rules .ssr-clash-rules-note {
--			color: var(--ssr-clash-modal-muted);
--			font-size: 13px;
--			margin: 0 0 10px;
+-		#ssr-clash-client-rules .ssr-client-suggest {
+-			display: none;
+-			position: absolute;
+-			left: 0;
+-			right: 0;
+-			top: calc(100% + 4px);
+-			z-index: 2005;
+-			max-height: 240px;
+-			overflow: auto;
+-			background: var(--ssr-clash-field-bg);
+-			color: var(--ssr-clash-field-fg);
+-			border: 1px solid var(--ssr-clash-field-border);
+-			border-radius: 8px;
+-			box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+-			min-width: 100%;
 +	// 共享策略组组件（现代卡片式 UI）
 +	var clashUI = window.ssrClashUI.create({
 +		mount: $('ssr-clash-modal-groups'),
@@ -2835,21 +2888,17 @@ index 9a0f845..0d5843d 100644
  		}
 +	});
  
--		#ssr-clash-client-rules .ssr-clash-rules-empty {
--			color: var(--ssr-clash-modal-muted);
--			padding: 12px 0;
+-		#ssr-clash-client-rules .ssr-client-suggest.is-open {
+-			display: block;
 +	function setPanelStatus(text, tone) {
 +		if (clashUI) {
 +			clashUI.status(text, tone || 'idle');
  		}
 +	}
  
--		#ssr-clash-modal-groups .cbi-input-select,
--		#ssr-clash-modal-groups select {
--			background: var(--ssr-clash-field-bg) !important;
--			color: var(--ssr-clash-field-fg) !important;
--			border: 1px solid var(--ssr-clash-field-border) !important;
--			box-shadow: none;
+-		#ssr-clash-client-rules tr:has(.ssr-client-suggest.is-open),
+-		#ssr-clash-client-rules td:has(.ssr-client-suggest.is-open) {
+-			z-index: 60;
 +	function setMode(mode) {
 +		var name;
 +		for (name in PANES) {
@@ -2858,17 +2907,14 @@ index 9a0f845..0d5843d 100644
 +			}
  		}
  
--		#ssr-clash-modal-groups option {
--			background: var(--ssr-clash-field-bg);
--			color: var(--ssr-clash-field-fg);
--		}
+-		#ssr-clash-client-rules .ssr-client-suggest-item {
+-			padding: 10px 12px;
+-			cursor: pointer;
+-			line-height: 1.35;
+-			word-break: break-all;
 +		var active = MODE_BUTTONS[mode] || [];
 +		ALL_MODE_BUTTONS.forEach(function(id) { show(id, active.indexOf(id) >= 0); });
- 
--		html[data-darkmode="true"] #ssr-clash-modal .btn.cbi-button {
--			background: #262626 !important;
--			color: #f1f1f1 !important;
--			border-color: #4a4a4a !important;
++
 +		var items = document.querySelectorAll('#ssr-clash-nav .scui-nav-item');
 +		for (var i = 0; i < items.length; i++) {
 +			if (items[i].getAttribute('data-mode') === mode) {
@@ -2881,26 +2927,13 @@ index 9a0f845..0d5843d 100644
  		}
 +	}
  
--		html[data-darkmode="true"] #ssr-clash-modal .btn.cbi-button-apply {
--			background: #1f6feb !important;
--			border-color: #1f6feb !important;
--			color: #ffffff !important;
--		}
+-		#ssr-clash-client-rules .ssr-client-suggest-item:hover,
+-		#ssr-clash-client-rules .ssr-client-suggest-item.active {
+-			background: rgba(31, 111, 235, 0.12);
 +	// ------------------------------------------------- 组件更新页签（内嵌 component.htm）
- 
--		html[data-darkmode="true"] #ssr-clash-modal .btn.cbi-button:hover,
--		html[data-darkmode="true"] #ssr-clash-modal .btn.cbi-button:focus {
--			filter: brightness(1.08);
--		}
++
 +	var componentsReady = false;
- 
--		/* 手机端优化 */
--		#ssr-clash-main-buttons {
--			display: flex;
--			flex-wrap: wrap;
--			align-items: center;
--			gap: 8px;
--			padding: 6px 0;
++
 +	function initComponents() {
 +		if (componentsReady) {
 +			return;
@@ -2911,36 +2944,30 @@ index 9a0f845..0d5843d 100644
  		}
 +	}
  
--		@media (max-width: 900px) {
--			#ssr-clash-modal {
--				top: 8px;
--				left: 8px;
--				width: calc(100vw - 16px);
--				max-height: calc(100vh - 24px);
--				min-height: min(420px, calc(100vh - 24px));
--				padding: 10px 12px 12px;
--				transform: none;
--			}
+-		#ssr-clash-client-rules option {
+-			background: var(--ssr-clash-field-bg);
+-			color: var(--ssr-clash-field-fg);
 +	// 组件升级成功后立刻让新版本生效：主程序刷页面，内核 / Geo 库重启服务
 +	window.ssrComponentPostUpgrade = function(component) {
 +		if (component === 'mainprogram') {
 +			setPanelStatus('<%:Upgrade completed. Reloading the page to apply the new interface.%>', 'ok');
 +			window.setTimeout(function() { window.location.reload(); }, 1800);
 +			return;
-+		}
+ 		}
  
--			#ssr-clash-modal-header {
--				flex-wrap: wrap;
--				align-items: flex-start;
--			}
+-		#ssr-clash-client-rules .ssr-clash-rules-note {
+-			color: var(--ssr-clash-modal-muted);
+-			font-size: 13px;
+-			margin: 0 0 10px;
 +		var sid = currentPanelSid;
 +		if (!sid || !clashNodes[sid]) {
 +			setPanelStatus('<%:Upgrade completed. Restart SSR Plus to apply the new version.%>', 'warn');
 +			return;
-+		}
+ 		}
  
--			#ssr-clash-modal-heading {
--				flex-wrap: wrap;
+-		#ssr-clash-client-rules .ssr-clash-rules-empty {
+-			color: var(--ssr-clash-modal-muted);
+-			padding: 12px 0;
 +		setPanelStatus('<%:Upgrade completed. Reloading service to apply the new version.%>', 'busy');
 +		window.ssrXHR.get('<%=luci.dispatcher.build_url("admin", "services", "shadowsocksr", "clash_refresh")%>', {
 +			sid: sid
@@ -2949,17 +2976,10 @@ index 9a0f845..0d5843d 100644
 +				setPanelStatus('<%:Service reloaded. The new version is now in use.%>', 'ok');
 +			} else {
 +				setPanelStatus('<%:Upgrade completed. Reload failed, restart SSR Plus manually.%>', 'warn');
- 			}
--
--			#ssr-clash-modal-actions {
--				width: 100%;
--				justify-content: flex-start;
--				margin-left: 0;
--				flex-wrap: wrap;
--				gap: 8px; 
++			}
 +			if (clashUI) {
 +				clashUI.load();
- 			}
++			}
 +		});
 +	};
 +
@@ -2977,124 +2997,56 @@ index 9a0f845..0d5843d 100644
 +		},
 +		components: function() {
 +			initComponents();
-+		}
+ 		}
 +	};
  
--			#ssr-clash-modal-header #ssr-clash-rules-add {
--				margin-left: 0;
--			}
+-		#ssr-clash-modal-groups .cbi-input-select,
+-		#ssr-clash-modal-groups select {
+-			background: var(--ssr-clash-field-bg) !important;
+-			color: var(--ssr-clash-field-fg) !important;
+-			border: 1px solid var(--ssr-clash-field-border) !important;
+-			box-shadow: none;
 +	function activateMode(mode) {
 +		if (!PANES[mode]) {
 +			mode = 'groups';
-+		}
+ 		}
 +		setMode(mode);
 +		if (MODE_LOADERS[mode]) {
 +			MODE_LOADERS[mode]();
 +		}
 +	}
  
--			#ssr-clash-modal-actions .btn,
--			#ssr-clash-main-buttons .btn {
--				flex: 1 1 0;
--				margin: 0 0;
+-		#ssr-clash-modal-groups option {
+-			background: var(--ssr-clash-field-bg);
+-			color: var(--ssr-clash-field-fg);
 +	function navItemOf(node) {
 +		while (node && node !== document) {
 +			if (node.classList && node.classList.contains('scui-nav-item')) {
 +				return node;
- 			}
++			}
 +			node = node.parentNode;
  		}
--	</style>
--
--	<script type="text/javascript">
--	if (!window.ssrXHR) {
--		window.ssrXHR = (function() {
--			function encode(data) {
--				var pairs = [];
--				var key;
--				for (key in (data || {})) {
--					if (Object.prototype.hasOwnProperty.call(data, key)) {
--						pairs.push(encodeURIComponent(key) + '=' + encodeURIComponent(data[key] == null ? '' : data[key]));
--					}
--				}
--				return pairs.join('&');
--			}
--
--			function request(method, url, data, callback) {
--				var lower = method.toLowerCase();
--				if (window.XHR && typeof window.XHR[lower] === 'function') {
--					return window.XHR[lower](url, data, callback);
--				}
--
--				var xhr = new XMLHttpRequest();
--				var payload = encode(data);
--				var finalUrl = url;
--
--				if (lower === 'get' && payload) {
--					finalUrl += (url.indexOf('?') === -1 ? '?' : '&') + payload;
--				}
--
--				xhr.open(method, finalUrl, true);
--				xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
--				if (lower !== 'get') {
--					xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
--				}
--				xhr.onreadystatechange = function() {
--					if (xhr.readyState !== 4) return;
 +		return null;
 +	}
- 
--					var rv = null;
--					try {
--						rv = JSON.parse(xhr.responseText || 'null');
--					} catch (e) {}
++
 +	function normalizeList(value) {
 +		return Array.isArray(value) ? value : [];
 +	}
- 
--					if (callback) callback(xhr, rv);
--				};
--				xhr.send(lower === 'get' ? null : payload);
--			}
++
 +	// ------------------------------------------------------------ 客户端规则 CSV
  
--			return {
--				get: function(url, data, callback) {
--					return request('GET', url, data, callback);
--				},
--				post: function(url, data, callback) {
--					return request('POST', url, data, callback);
--				}
--			};
--		})();
+-		html[data-darkmode="true"] #ssr-clash-modal .btn.cbi-button {
+-			background: #262626 !important;
+-			color: #f1f1f1 !important;
+-			border-color: #4a4a4a !important;
 +	function csvEscape(value) {
 +		value = String(value == null ? '' : value);
 +		if (/[",\n]/.test(value)) {
 +			return '"' + value.replace(/"/g, '""') + '"';
-+		}
+ 		}
 +		return value;
- 	}
- 
--	if (typeof(window.ssrClashRefreshSubscription) !== "function") {
--		window.ssrClashRefreshSubscription = function(btn, sid) {
--			var original = btn.value;
--			btn.disabled = true;
--			btn.value = '<%:Reloading YAML...%>';
--			window.ssrXHR.get('<%=luci.dispatcher.build_url("admin", "services", "shadowsocksr", "clash_refresh")%>', {
--				sid: sid
--			}, function(x, result) {
--				btn.disabled = false;
--				btn.value = original;
--				if (result && result.success) {
--					btn.value = result.reapplied ? '<%:Reapply%>' : '<%:YAML Reloaded!%>';
--					setTimeout(function() { btn.value = original; }, 1200);
--				} else {
--					btn.value = '<%:YAML Reload Failed!%>';
--					setTimeout(function() { btn.value = original; }, 1500);
--				}
--			});
--			return false;
--		}
++	}
++
 +	function exportClientRulesCsv() {
 +		var lines = ['enabled,client,policy,remarks,client_mac'];
 +		clientRules.forEach(function(rule) {
@@ -3107,30 +3059,12 @@ index 9a0f845..0d5843d 100644
 +			].join(','));
 +		});
 +		return lines.join('\n');
- 	}
++	}
  
--	if (typeof(window.ssrClashResetDefaults) !== "function") {
--		window.ssrClashResetDefaults = function(btn, sid) {
--			var original = btn.value;
--			if (!window.confirm('<%:Reset saved Mihomo proxy-group selections and restore YAML defaults?%>')) {
--				return false;
--			}
--			btn.disabled = true;
--			btn.value = '<%:Resetting Defaults...%>';
--			window.ssrXHR.get('<%=luci.dispatcher.build_url("admin", "services", "shadowsocksr", "clash_reset_defaults")%>', {
--				sid: sid
--			}, function(x, result) {
--				btn.disabled = false;
--				btn.value = original;
--				if (result && result.success) {
--					btn.value = result.reapplied ? '<%:Defaults Restored!%>' : '<%:Defaults Cleared!%>';
--					setTimeout(function() { btn.value = original; }, 1500);
--				} else {
--					btn.value = '<%:Reset Defaults Failed!%>';
--					setTimeout(function() { btn.value = original; }, 1600);
--				}
--			});
--			return false;
+-		html[data-darkmode="true"] #ssr-clash-modal .btn.cbi-button-apply {
+-			background: #1f6feb !important;
+-			border-color: #1f6feb !important;
+-			color: #ffffff !important;
 +	function buildClientRulesFilename() {
 +		var label = currentEditorSid || currentPanelSid || 'unknown';
 +		label = String(label || 'unknown')
@@ -3142,21 +3076,8 @@ index 9a0f845..0d5843d 100644
 +			label = 'unknown';
  		}
 +		return 'ssr-clash-client-rules-' + label + '.csv';
- 	}
- 
--	(function() {
--		var currentPanelSid = '<%=current_sid%>';
--		var currentEditorSid = '';
--		var clientPolicies = [];
--		var lanClients = [];
--		var clientRules = [];
--		var clashNodes = {
--		<%
--			for sid, _ in pairs(clash_nodes) do
--		-%>
--			<%=string.format("%q", sid)%>: true,
--		<% end -%>
--		};
++	}
++
 +	function downloadClientRulesCsv() {
 +		var blob = new Blob([exportClientRulesCsv()], { type: 'text/csv;charset=utf-8;' });
 +		var url = URL.createObjectURL(blob);
@@ -3171,13 +3092,9 @@ index 9a0f845..0d5843d 100644
 +		}, 1000);
 +	}
  
--		function setPanelStatus(text, color) {
--			var statusEl = document.getElementById('ssr-clash-modal-status');
--			if (!statusEl) {
--				return;
--			}
--			statusEl.style.color = color || '#666';
--			statusEl.textContent = text;
+-		html[data-darkmode="true"] #ssr-clash-modal .btn.cbi-button:hover,
+-		html[data-darkmode="true"] #ssr-clash-modal .btn.cbi-button:focus {
+-			filter: brightness(1.08);
 +	function parseClientRulesCsv(text) {
 +		var lines = String(text || '').replace(/\r/g, '').split('\n').filter(function(line) {
 +			return line.trim() !== '';
@@ -3186,34 +3103,27 @@ index 9a0f845..0d5843d 100644
 +			return [];
  		}
  
--		function translateClashName(name) {
--			var dict = {
--				'Selector': '选择器',
--				'DIRECT': '直连',
--				'Direct': '直连',
--				'REJECT': '拒绝',
--				'Reject': '拒绝',
--				'Proxy': '代理',
--				'Domestic': '国内',
--				'GlobalTV': '国际流媒体',
--				'AsianTV': '亚洲流媒体',
--				'Others': '其他',
--				'GLOBAL': '全局',
--				'URLTest': '自动选择',
--				'Fallback': '故障转移',
--				'LoadBalance': '负载均衡',
--				'Compatible': '兼容',
--				'Pass': '放行'
--			};
--			return dict[name] || name;
+-		/* 手机端优化 */
+-		#ssr-clash-main-buttons {
+-			display: flex;
+-			flex-wrap: wrap;
+-			align-items: center;
+-			gap: 8px;
+-			padding: 6px 0;
 +		var startIndex = 0;
 +		if (/^enabled,client,policy,remarks,client_mac$/i.test(lines[0].trim())) {
 +			startIndex = 1;
  		}
  
--		function normalizeList(value) {
--			return Array.isArray(value) ? value : [];
--		}
+-		@media (max-width: 900px) {
+-			#ssr-clash-modal {
+-				top: 8px;
+-				left: 8px;
+-				width: calc(100vw - 16px);
+-				max-height: calc(100vh - 24px);
+-				min-height: min(420px, calc(100vh - 24px));
+-				padding: 10px 12px 12px;
+-				transform: none;
 +		var rows = [];
 +		for (var i = startIndex; i < lines.length; i++) {
 +			var line = lines[i];
@@ -3235,83 +3145,52 @@ index 9a0f845..0d5843d 100644
 +				} else {
 +					cur += ch;
 +				}
-+			}
+ 			}
 +			cols.push(cur);
  
--		function csvEscape(value) {
--			value = String(value == null ? '' : value);
--			if (/[",\n]/.test(value)) {
--				return '"' + value.replace(/"/g, '""') + '"';
+-			#ssr-clash-modal-header {
+-				flex-wrap: wrap;
+-				align-items: flex-start;
 +			if (cols.length < 4) {
 +				continue;
  			}
--			return value;
--		}
  
--		function exportClientRulesCsv() {
--			var lines = ['enabled,client,policy,remarks,client_mac'];
--			clientRules.forEach(function(rule) {
--				lines.push([
--					rule.enabled ? '1' : '0',
--					csvEscape(rule.ip_addr || ''),
--					csvEscape(rule.policy_group || ''),
--					csvEscape(rule.remarks || ''),
--					csvEscape(rule.client_mac || '')
--				].join(','));
+-			#ssr-clash-modal-heading {
+-				flex-wrap: wrap;
+-			}
 +			rows.push({
 +				enabled: cols[0] === '1' || /^true$/i.test(cols[0] || ''),
 +				ip_addr: (cols[1] || '').trim(),
 +				policy_group: (cols[2] || '').trim(),
 +				remarks: (cols[3] || '').trim(),
 +				client_mac: (cols[4] || '').trim()
- 			});
--			return lines.join('\n');
- 		}
++			});
++		}
 +		return rows;
 +	}
  
--		function buildClientRulesFilename() {
--			var label = currentEditorSid || currentPanelSid || 'unknown';
--			var titleEl = document.getElementById('ssr-clash-modal-node');
--			if (titleEl && titleEl.textContent) {
--				label = titleEl.textContent.trim() || label;
+-			#ssr-clash-modal-actions {
+-				width: 100%;
+-				justify-content: flex-start;
+-				margin-left: 0;
+-				flex-wrap: wrap;
+-				gap: 8px; 
 -			}
--			label = String(label || 'unknown')
--				.replace(/[\\/:*?"<>|]/g, '_')
--				.replace(/\s+/g, '_')
--				.replace(/_+/g, '_')
--				.replace(/^_+|_+$/g, '');
--			if (!label) {
--				label = 'unknown';
--			}
--			return 'ssr-clash-client-rules-' + label + '.csv';
--		}
 +	// ------------------------------------------------------------ 客户端规则表
  
--		function downloadClientRulesCsv() {
--			var blob = new Blob([exportClientRulesCsv()], { type: 'text/csv;charset=utf-8;' });
--			var url = URL.createObjectURL(blob);
--			var link = document.createElement('a');
--			link.href = url;
--			link.download = buildClientRulesFilename();
--			document.body.appendChild(link);
--			link.click();
--			document.body.removeChild(link);
--			window.setTimeout(function() {
--				URL.revokeObjectURL(url);
--			}, 1000);
+-			#ssr-clash-modal-header #ssr-clash-rules-add {
+-				margin-left: 0;
+-			}
 +	function renderClientRuleRows() {
 +		var body = $('ssr-clash-client-rules-body');
 +		if (!body) {
 +			return;
- 		}
++		}
  
--		function parseClientRulesCsv(text) {
--			var lines = String(text || '').replace(/\r/g, '').split('\n').filter(function(line) {
--				return line.trim() !== '';
--			});
--			if (!lines.length) {
--				return [];
+-			#ssr-clash-modal-actions .btn,
+-			#ssr-clash-main-buttons .btn {
+-				flex: 1 1 0;
+-				margin: 0 0;
 -			}
 +		body.innerHTML = '';
 +		if (!clientRules.length) {
@@ -3323,11 +3202,27 @@ index 9a0f845..0d5843d 100644
 +			row.appendChild(cell);
 +			body.appendChild(row);
 +			return;
-+		}
+ 		}
+-	</style>
+-
+-	<script type="text/javascript">
+-	if (!window.ssrXHR) {
+-		window.ssrXHR = (function() {
+-			function encode(data) {
+-				var pairs = [];
+-				var key;
+-				for (key in (data || {})) {
+-					if (Object.prototype.hasOwnProperty.call(data, key)) {
+-						pairs.push(encodeURIComponent(key) + '=' + encodeURIComponent(data[key] == null ? '' : data[key]));
+-					}
+-				}
+-				return pairs.join('&');
+-			}
  
--			var startIndex = 0;
--			if (/^enabled,client,policy,remarks,client_mac$/i.test(lines[0].trim())) {
--				startIndex = 1;
+-			function request(method, url, data, callback) {
+-				var lower = method.toLowerCase();
+-				if (window.XHR && typeof window.XHR[lower] === 'function') {
+-					return window.XHR[lower](url, data, callback);
 +		clientRules.forEach(function(rule, index) {
 +			var row = document.createElement('tr');
 +
@@ -3357,8 +3252,404 @@ index 9a0f845..0d5843d 100644
 +				if (!remarkInput.value && matched) {
 +					rule.remarks = matched.name || matched.ip;
 +					remarkInput.value = rule.remarks;
-+				}
+ 				}
++			}
+ 
+-				var xhr = new XMLHttpRequest();
+-				var payload = encode(data);
+-				var finalUrl = url;
+-
+-				if (lower === 'get' && payload) {
+-					finalUrl += (url.indexOf('?') === -1 ? '?' : '&') + payload;
+-				}
++			function renderSuggestions(keyword) {
++				var text = (keyword || '').toLowerCase();
++				suggest.innerHTML = '';
++				var matchedClients = lanClients.filter(function(client) {
++					var label = (client.name + ' ' + client.ip + ' ' + (client.mac || '')).toLowerCase();
++					return !text || label.indexOf(text) >= 0;
++				});
+ 
+-				xhr.open(method, finalUrl, true);
+-				xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+-				if (lower !== 'get') {
+-					xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
++				if (!matchedClients.length) {
++					suggest.classList.remove('is-open');
++					return;
+ 				}
+-				xhr.onreadystatechange = function() {
+-					if (xhr.readyState !== 4) return;
+ 
+-					var rv = null;
+-					try {
+-						rv = JSON.parse(xhr.responseText || 'null');
+-					} catch (e) {}
++				matchedClients.forEach(function(client) {
++					var item = document.createElement('div');
++					item.className = 'ssr-client-suggest-item';
++					item.textContent = client.name + ' (' + client.ip + ')';
++					item.onmousedown = function(ev) {
++						ev.preventDefault();
++						clientInput.value = client.ip;
++						setClientByValue(client.ip);
++						suggest.classList.remove('is-open');
++					};
++					suggest.appendChild(item);
++				});
+ 
+-					if (callback) callback(xhr, rv);
+-				};
+-				xhr.send(lower === 'get' ? null : payload);
++				suggest.classList.add('is-open');
  			}
+ 
+-			return {
+-				get: function(url, data, callback) {
+-					return request('GET', url, data, callback);
+-				},
+-				post: function(url, data, callback) {
+-					return request('POST', url, data, callback);
+-				}
++			var remarksCell = document.createElement('td');
++			var remarkInput = document.createElement('input');
++			remarkInput.type = 'text';
++			remarkInput.className = 'cbi-input-text';
++			remarkInput.value = rule.remarks || '';
++
++			clientInput.onfocus = function() {
++				renderSuggestions(clientInput.value);
+ 			};
+-		})();
+-	}
+-
+-	if (typeof(window.ssrClashRefreshSubscription) !== "function") {
+-		window.ssrClashRefreshSubscription = function(btn, sid) {
+-			var original = btn.value;
+-			btn.disabled = true;
+-			btn.value = '<%:Reloading YAML...%>';
+-			window.ssrXHR.get('<%=luci.dispatcher.build_url("admin", "services", "shadowsocksr", "clash_refresh")%>', {
+-				sid: sid
+-			}, function(x, result) {
+-				btn.disabled = false;
+-				btn.value = original;
+-				if (result && result.success) {
+-					btn.value = result.reapplied ? '<%:Reapply%>' : '<%:YAML Reloaded!%>';
+-					setTimeout(function() { btn.value = original; }, 1200);
+-				} else {
+-					btn.value = '<%:YAML Reload Failed!%>';
+-					setTimeout(function() { btn.value = original; }, 1500);
++			clientInput.oninput = function() {
++				setClientByValue(clientInput.value);
++				renderSuggestions(clientInput.value);
++			};
++			clientInput.onblur = function() {
++				window.setTimeout(function() {
++					suggest.classList.remove('is-open');
++				}, 120);
++			};
++			clientWrap.appendChild(clientInput);
++			clientWrap.appendChild(suggest);
++			clientCell.appendChild(clientWrap);
++
++			var policyCell = document.createElement('td');
++			var policySelect = document.createElement('select');
++			policySelect.className = 'cbi-input-select';
++			clientPolicies.forEach(function(policy) {
++				var option = document.createElement('option');
++				option.value = policy.name;
++				option.textContent = window.ssrClashUI.translateName(policy.label || policy.name);
++				if (policy.name === rule.policy_group) {
++					option.selected = true;
+ 				}
++				policySelect.appendChild(option);
+ 			});
+-			return false;
+-		}
++			policySelect.onchange = function() {
++				rule.policy_group = policySelect.value;
++			};
++			policyCell.appendChild(policySelect);
++
++			remarkInput.oninput = function() {
++				rule.remarks = remarkInput.value;
++			};
++			remarksCell.appendChild(remarkInput);
++
++			var actionCell = document.createElement('td');
++			var removeBtn = document.createElement('input');
++			removeBtn.type = 'button';
++			removeBtn.className = 'btn cbi-button cbi-button-remove';
++			removeBtn.value = '<%:Delete%>';
++			removeBtn.onclick = function() {
++				clientRules.splice(index, 1);
++				renderClientRuleRows();
++			};
++			actionCell.appendChild(removeBtn);
++
++			row.appendChild(enabledCell);
++			row.appendChild(clientCell);
++			row.appendChild(policyCell);
++			row.appendChild(remarksCell);
++			row.appendChild(actionCell);
++			body.appendChild(row);
++		});
+ 	}
+ 
+-	if (typeof(window.ssrClashResetDefaults) !== "function") {
+-		window.ssrClashResetDefaults = function(btn, sid) {
+-			var original = btn.value;
+-			if (!window.confirm('<%:Reset saved Mihomo proxy-group selections and restore YAML defaults?%>')) {
+-				return false;
+-			}
+-			btn.disabled = true;
+-			btn.value = '<%:Resetting Defaults...%>';
+-			window.ssrXHR.get('<%=luci.dispatcher.build_url("admin", "services", "shadowsocksr", "clash_reset_defaults")%>', {
+-				sid: sid
+-			}, function(x, result) {
+-				btn.disabled = false;
+-				btn.value = original;
+-				if (result && result.success) {
+-					btn.value = result.reapplied ? '<%:Defaults Restored!%>' : '<%:Defaults Cleared!%>';
+-					setTimeout(function() { btn.value = original; }, 1500);
+-				} else {
+-					btn.value = '<%:Reset Defaults Failed!%>';
+-					setTimeout(function() { btn.value = original; }, 1600);
+-				}
+-			});
++	function addClientRule() {
++		var firstClient = lanClients[0] || { ip: '', mac: '', name: '' };
++		var firstPolicy = clientPolicies[0] || { name: '', label: '' };
++		clientRules.push({
++			enabled: true,
++			ip_addr: firstClient.ip || '',
++			client_mac: firstClient.mac || '',
++			remarks: firstClient.name || firstClient.ip || '',
++			policy_group: firstPolicy.name || ''
++		});
++		renderClientRuleRows();
++		return false;
++	}
++
++	function saveClientRules(btn) {
++		if (!currentEditorSid) {
+ 			return false;
+ 		}
+-	}
+ 
+-	(function() {
+-		var currentPanelSid = '<%=current_sid%>';
+-		var currentEditorSid = '';
+-		var clientPolicies = [];
+-		var lanClients = [];
+-		var clientRules = [];
+-		var clashNodes = {
+-		<%
+-			for sid, _ in pairs(clash_nodes) do
+-		-%>
+-			<%=string.format("%q", sid)%>: true,
+-		<% end -%>
++		var original = btn.value;
++		btn.disabled = true;
++		btn.value = '<%:Saving...%>';
++		var payload = {
++			sid: currentEditorSid,
++			count: String(clientRules.length)
+ 		};
+ 
+-		function setPanelStatus(text, color) {
+-			var statusEl = document.getElementById('ssr-clash-modal-status');
+-			if (!statusEl) {
++		clientRules.forEach(function(rule, idx) {
++			var index = idx + 1;
++			payload['rule_' + index + '_enabled'] = rule.enabled ? '1' : '0';
++			payload['rule_' + index + '_ip_addr'] = rule.ip_addr || '';
++			payload['rule_' + index + '_client_mac'] = rule.client_mac || '';
++			payload['rule_' + index + '_remarks'] = rule.remarks || '';
++			payload['rule_' + index + '_policy_group'] = rule.policy_group || '';
++		});
++
++		window.ssrXHR.post('<%=luci.dispatcher.build_url("admin", "services", "shadowsocksr", "clash_client_rule_save")%>', payload, function(x, result) {
++			btn.disabled = false;
++			btn.value = original;
++			if (result && result.success) {
++				clientRules = normalizeList(result.rules);
++				renderClientRuleRows();
++				setPanelStatus(result.reapplied ? '<%:Custom client proxy rules saved and applied.%>' : '<%:Custom client proxy rules saved.%>', 'ok');
++			} else {
++				setPanelStatus('<%:Failed to save custom client proxy rules.%>', 'err');
++			}
++		});
++		return false;
++	}
++
++	function openClientRulesPanel(sid) {
++		currentEditorSid = sid;
++		setPanelStatus('<%:Loading...%>', 'busy');
++
++		window.ssrXHR.get('<%=luci.dispatcher.build_url("admin", "services", "shadowsocksr", "clash_client_policies")%>', {
++			sid: sid
++		}, function(x, result) {
++			if (!result || !result.active) {
++				setPanelStatus('<%:This Clash total node is not active. Apply this node first.%>', 'warn');
++				clientPolicies = [];
++				lanClients = [];
++				clientRules = [];
++				renderClientRuleRows();
+ 				return;
+ 			}
+-			statusEl.style.color = color || '#666';
+-			statusEl.textContent = text;
+-		}
+-
+-		function translateClashName(name) {
+-			var dict = {
+-				'Selector': '选择器',
+-				'DIRECT': '直连',
+-				'Direct': '直连',
+-				'REJECT': '拒绝',
+-				'Reject': '拒绝',
+-				'Proxy': '代理',
+-				'Domestic': '国内',
+-				'GlobalTV': '国际流媒体',
+-				'AsianTV': '亚洲流媒体',
+-				'Others': '其他',
+-				'GLOBAL': '全局',
+-				'URLTest': '自动选择',
+-				'Fallback': '故障转移',
+-				'LoadBalance': '负载均衡',
+-				'Compatible': '兼容',
+-				'Pass': '放行'
+-			};
+-			return dict[name] || name;
+-		}
+ 
+-		function normalizeList(value) {
+-			return Array.isArray(value) ? value : [];
+-		}
++			clientPolicies = normalizeList(result.policies);
++			lanClients = normalizeList(result.clients);
++			clientRules = normalizeList(result.rules);
++			renderClientRuleRows();
++			setPanelStatus('<%:Ready.%>', 'ok');
++		});
++		return false;
++	}
+ 
+-		function csvEscape(value) {
+-			value = String(value == null ? '' : value);
+-			if (/[",\n]/.test(value)) {
+-				return '"' + value.replace(/"/g, '""') + '"';
+-			}
+-			return value;
+-		}
+-
+-		function exportClientRulesCsv() {
+-			var lines = ['enabled,client,policy,remarks,client_mac'];
+-			clientRules.forEach(function(rule) {
+-				lines.push([
+-					rule.enabled ? '1' : '0',
+-					csvEscape(rule.ip_addr || ''),
+-					csvEscape(rule.policy_group || ''),
+-					csvEscape(rule.remarks || ''),
+-					csvEscape(rule.client_mac || '')
+-				].join(','));
+-			});
+-			return lines.join('\n');
++	// ------------------------------------------------------------ 自定义域名规则
++
++	var domainRulesPolicies = [];
++
++	function domainRulesInput() {
++		return $('ssr-clash-domain-rules-input');
++	}
++
++	function setDomainRulesHint(text) {
++		var el = $('ssr-clash-domain-rules-hint');
++		if (el) {
++			el.textContent = text || '';
+ 		}
++	}
+ 
+-		function buildClientRulesFilename() {
+-			var label = currentEditorSid || currentPanelSid || 'unknown';
+-			var titleEl = document.getElementById('ssr-clash-modal-node');
+-			if (titleEl && titleEl.textContent) {
+-				label = titleEl.textContent.trim() || label;
+-			}
+-			label = String(label || 'unknown')
+-				.replace(/[\\/:*?"<>|]/g, '_')
+-				.replace(/\s+/g, '_')
+-				.replace(/_+/g, '_')
+-				.replace(/^_+|_+$/g, '');
+-			if (!label) {
+-				label = 'unknown';
++	// 模板里的目标组必须真实存在，否则整条规则会被丢掉。
++	// 优先挑地区组，其次任意代理组，都没有就只能交给用户手改。
++	function pickDefaultPolicy() {
++		var preferred = ['HK', 'Proxies', 'Final'];
++		var i;
++		for (i = 0; i < preferred.length; i++) {
++			if (domainRulesPolicies.indexOf(preferred[i]) >= 0) {
++				return preferred[i];
+ 			}
+-			return 'ssr-clash-client-rules-' + label + '.csv';
+-		}
+-
+-		function downloadClientRulesCsv() {
+-			var blob = new Blob([exportClientRulesCsv()], { type: 'text/csv;charset=utf-8;' });
+-			var url = URL.createObjectURL(blob);
+-			var link = document.createElement('a');
+-			link.href = url;
+-			link.download = buildClientRulesFilename();
+-			document.body.appendChild(link);
+-			link.click();
+-			document.body.removeChild(link);
+-			window.setTimeout(function() {
+-				URL.revokeObjectURL(url);
+-			}, 1000);
+-		}
+-
+-		function parseClientRulesCsv(text) {
+-			var lines = String(text || '').replace(/\r/g, '').split('\n').filter(function(line) {
+-				return line.trim() !== '';
+-			});
+-			if (!lines.length) {
+-				return [];
++		}
++		for (i = 0; i < domainRulesPolicies.length; i++) {
++			var name = domainRulesPolicies[i];
++			if (name === 'DIRECT' || name === 'REJECT' || name.indexOf('♻️') === 0) {
++				continue;
+ 			}
++			return name;
++		}
++		return 'DIRECT';
++	}
+ 
+-			var startIndex = 0;
+-			if (/^enabled,client,policy,remarks,client_mac$/i.test(lines[0].trim())) {
+-				startIndex = 1;
+-			}
++	function buildPikpakTemplate() {
++		var group = pickDefaultPolicy();
++		return [
++			'# ===== PikPak 网盘 =====',
++			'# 下载 CDN（形如 dl-a10b-0858.mypikpak.com / dl-z01a-*.mypikpak.com）：',
++			'# 国内直连更快，也不烧机场流量。顺序重要：这两条必须排在下面的 DOMAIN-SUFFIX 前面。',
++			'DOMAIN-KEYWORD,dl-a10b-,DIRECT',
++			'DOMAIN-KEYWORD,dl-z01a-,DIRECT',
++			'# 主站 / API / 地区检测 / 下载调度：PikPak 主动屏蔽大陆 IP，必须显式走代理。',
++			'# pikpak.io / pikpak.site 是 Cloudflare 承载的下载与调度域名（104.18.x），',
++			'# 实测国内直连 10 秒以上无响应，同样不能漏。',
++			'DOMAIN-SUFFIX,mypikpak.com,' + group,
++			'DOMAIN-SUFFIX,mypikpak.net,' + group,
++			'DOMAIN-SUFFIX,pikpak.me,' + group,
++			'DOMAIN-SUFFIX,pikpak.io,' + group,
++			'DOMAIN-SUFFIX,pikpak.site,' + group,
++			'DOMAIN-SUFFIX,pikpakdrive.com,' + group
++		].join('\n');
++	}
  
 -			var rows = [];
 -			for (var i = startIndex; i < lines.length; i++) {
@@ -3383,20 +3674,43 @@ index 9a0f845..0d5843d 100644
 -					}
 -				}
 -				cols.push(cur);
-+			function renderSuggestions(keyword) {
-+				var text = (keyword || '').toLowerCase();
-+				suggest.innerHTML = '';
-+				var matchedClients = lanClients.filter(function(client) {
-+					var label = (client.name + ' ' + client.ip + ' ' + (client.mac || '')).toLowerCase();
-+					return !text || label.indexOf(text) >= 0;
-+				});
++	function insertPikpakTemplate() {
++		var box = domainRulesInput();
++		if (!box) {
++			return false;
++		}
++		if (box.value.indexOf('mypikpak.com') >= 0) {
++			setPanelStatus('<%:The PikPak template is already present.%>', 'warn');
++			return false;
++		}
++		var head = box.value.replace(/\s+$/, '');
++		box.value = head + (head === '' ? '' : '\n\n') + buildPikpakTemplate() + '\n';
++		setDomainRulesHint('<%:Template inserted. Click Save to apply.%>');
++		return false;
++	}
  
 -				if (cols.length < 4) {
 -					continue;
-+				if (!matchedClients.length) {
-+					suggest.classList.remove('is-open');
-+					return;
- 				}
+-				}
++	// ------------------------------------------------------------ 服务分流配置器（仿 NeoHomeProxy）
++	// 每项：key + geosite 标签 + 显示名。GEOSITE 标签取自 v2ray-geosite / meta-rules-dat，
++	// 与 NeoHomeProxy 的 app_rule 内置服务一一对应。
++	var SERVICE_SPLIT_DEFS = [
++		{ key: 'youtube',   geosite: 'youtube',         label: 'YouTube' },
++		{ key: 'tiktok',    geosite: 'tiktok',          label: 'TikTok' },
++		{ key: 'telegram',  geosite: 'telegram',        label: 'Telegram' },
++		{ key: 'twitter',   geosite: 'twitter',         label: 'Twitter / X' },
++		{ key: 'google',    geosite: 'google',          label: 'Google' },
++		{ key: 'cloudflare', geosite: 'cloudflare',     label: 'Cloudflare' },
++		{ key: 'github',    geosite: 'github',          label: 'GitHub' },
++		{ key: 'ai_noncn',  geosite: 'category-ai-!cn', label: '<%:AI Services (Non-Mainland China)%>' }
++	];
++	var SERVICE_SPLIT_SKIP = '__skip__';
++	var SERVICE_SPLIT_MARK = '# --- neo service split ---';
++
++	function serviceSplitGrid() {
++		return $('ssr-service-split-grid');
++	}
  
 -				rows.push({
 -					enabled: cols[0] === '1' || /^true$/i.test(cols[0] || ''),
@@ -3404,27 +3718,61 @@ index 9a0f845..0d5843d 100644
 -					policy_group: (cols[2] || '').trim(),
 -					remarks: (cols[3] || '').trim(),
 -					client_mac: (cols[4] || '').trim()
-+				matchedClients.forEach(function(client) {
-+					var item = document.createElement('div');
-+					item.className = 'ssr-client-suggest-item';
-+					item.textContent = client.name + ' (' + client.ip + ')';
-+					item.onmousedown = function(ev) {
-+						ev.preventDefault();
-+						clientInput.value = client.ip;
-+						setClientByValue(client.ip);
-+						suggest.classList.remove('is-open');
-+					};
-+					suggest.appendChild(item);
- 				});
+-				});
 -			}
 -			return rows;
--		}
--
++	function setServiceSplitHint(text) {
++		var el = $('ssr-service-split-hint');
++		if (el) {
++			el.textContent = text || '';
+ 		}
++	}
+ 
 -		function renderClientRuleRows() {
 -			var body = document.getElementById('ssr-clash-client-rules-body');
 -			if (!body) {
 -				return;
--			}
++	// 用运行时的策略列表重建每个服务的出口下拉。保留用户已选的值。
++	function renderServiceSplitSelects() {
++		var grid = serviceSplitGrid();
++		if (!grid) {
++			return;
++		}
++		var existing = {};
++		var old = grid.querySelectorAll('select');
++		var k;
++		for (k = 0; k < old.length; k++) {
++			existing[old[k].getAttribute('data-key')] = old[k].value;
++		}
++
++		grid.innerHTML = '';
++		var i, j, row, label, select, opt;
++		for (i = 0; i < SERVICE_SPLIT_DEFS.length; i++) {
++			var def = SERVICE_SPLIT_DEFS[i];
++
++			row = document.createElement('div');
++			row.className = 'ssr-service-split-row';
++
++			label = document.createElement('span');
++			label.className = 'ssr-service-split-label';
++			label.textContent = def.label;
++			label.title = def.label;
++
++			select = document.createElement('select');
++			select.className = 'ssr-service-split-select';
++			select.setAttribute('data-key', def.key);
++
++			opt = document.createElement('option');
++			opt.value = SERVICE_SPLIT_SKIP;
++			opt.textContent = '<%:Do not route%>';
++			select.appendChild(opt);
++
++			for (j = 0; j < domainRulesPolicies.length; j++) {
++				opt = document.createElement('option');
++				opt.value = domainRulesPolicies[j];
++				opt.textContent = domainRulesPolicies[j];
++				select.appendChild(opt);
+ 			}
  
 -			body.innerHTML = '';
 -			if (!clientRules.length) {
@@ -3436,7 +3784,10 @@ index 9a0f845..0d5843d 100644
 -				row.appendChild(cell);
 -				body.appendChild(row);
 -				return;
-+				suggest.classList.add('is-open');
++			if (typeof existing[def.key] !== 'undefined') {
++				select.value = existing[def.key];
++			} else {
++				select.value = SERVICE_SPLIT_SKIP;
  			}
  
 -			clientRules.forEach(function(rule, index) {
@@ -3470,7 +3821,12 @@ index 9a0f845..0d5843d 100644
 -						remarkInput.value = rule.remarks;
 -					}
 -				}
--
++			row.appendChild(label);
++			row.appendChild(select);
++			grid.appendChild(row);
++		}
++	}
+ 
 -				function renderSuggestions(keyword) {
 -					var text = (keyword || '').toLowerCase();
 -					suggest.innerHTML = '';
@@ -3478,16 +3834,43 @@ index 9a0f845..0d5843d 100644
 -						var label = (client.name + ' ' + client.ip + ' ' + (client.mac || '')).toLowerCase();
 -						return !text || label.indexOf(text) >= 0;
 -					});
--
++	// 去掉文本框里由本配置器生成的旧服务段落，避免重复叠加。
++	function stripOldServiceRules(text) {
++		var lines = text.split(/\r?\n/);
++		var out = [];
++		var skipping = false;
++		var i;
++		for (i = 0; i < lines.length; i++) {
++			if (lines[i].indexOf(SERVICE_SPLIT_MARK) >= 0) {
++				skipping = true;
++				continue;
++			}
++			if (skipping) {
++				if (lines[i].indexOf('# ==== end neo service split ====') >= 0) {
++					skipping = false;
++				}
++				continue;
++			}
++			out.push(lines[i]);
++		}
++		return out.join('\n').replace(/\s+$/, '');
++	}
+ 
 -					if (!matchedClients.length) {
 -						suggest.classList.remove('is-open');
 -						return;
 -					}
-+			var remarksCell = document.createElement('td');
-+			var remarkInput = document.createElement('input');
-+			remarkInput.type = 'text';
-+			remarkInput.className = 'cbi-input-text';
-+			remarkInput.value = rule.remarks || '';
++	function generateServiceRules() {
++		var box = domainRulesInput();
++		if (!box) {
++			return false;
++		}
++		var grid = serviceSplitGrid();
++		var selects = grid ? grid.querySelectorAll('select') : [];
++		if (!selects.length) {
++			setServiceSplitHint('<%:No policy available. Apply a Clash node first.%>');
++			return false;
++		}
  
 -					matchedClients.forEach(function(client) {
 -						var item = document.createElement('div');
@@ -3503,45 +3886,32 @@ index 9a0f845..0d5843d 100644
 -					});
 -
 -					suggest.classList.add('is-open');
-+			clientInput.onfocus = function() {
-+				renderSuggestions(clientInput.value);
-+			};
-+			clientInput.oninput = function() {
-+				setClientByValue(clientInput.value);
-+				renderSuggestions(clientInput.value);
-+			};
-+			clientInput.onblur = function() {
-+				window.setTimeout(function() {
-+					suggest.classList.remove('is-open');
-+				}, 120);
-+			};
-+			clientWrap.appendChild(clientInput);
-+			clientWrap.appendChild(suggest);
-+			clientCell.appendChild(clientWrap);
-+
-+			var policyCell = document.createElement('td');
-+			var policySelect = document.createElement('select');
-+			policySelect.className = 'cbi-input-select';
-+			clientPolicies.forEach(function(policy) {
-+				var option = document.createElement('option');
-+				option.value = policy.name;
-+				option.textContent = window.ssrClashUI.translateName(policy.label || policy.name);
-+				if (policy.name === rule.policy_group) {
-+					option.selected = true;
++		var chosen = [];
++		var i, j, def, select;
++		for (i = 0; i < SERVICE_SPLIT_DEFS.length; i++) {
++			def = SERVICE_SPLIT_DEFS[i];
++			select = null;
++			for (j = 0; j < selects.length; j++) {
++				if (selects[j].getAttribute('data-key') === def.key) {
++					select = selects[j];
++					break;
  				}
-+				policySelect.appendChild(option);
-+			});
-+			policySelect.onchange = function() {
-+				rule.policy_group = policySelect.value;
-+			};
-+			policyCell.appendChild(policySelect);
++			}
++			if (select && select.value !== SERVICE_SPLIT_SKIP) {
++				chosen.push({ def: def, policy: select.value });
++			}
++		}
  
 -				var remarksCell = document.createElement('td');
 -				var remarkInput = document.createElement('input');
 -				remarkInput.type = 'text';
 -				remarkInput.className = 'cbi-input-text';
 -				remarkInput.value = rule.remarks || '';
--
++		if (!chosen.length) {
++			setServiceSplitHint('<%:No service selected.%>');
++			return false;
++		}
+ 
 -				clientInput.onfocus = function() {
 -					renderSuggestions(clientInput.value);
 -				};
@@ -3574,30 +3944,12 @@ index 9a0f845..0d5843d 100644
 -					rule.policy_group = policySelect.value;
 -				};
 -				policyCell.appendChild(policySelect);
-+			remarkInput.oninput = function() {
-+				rule.remarks = remarkInput.value;
-+			};
-+			remarksCell.appendChild(remarkInput);
-+
-+			var actionCell = document.createElement('td');
-+			var removeBtn = document.createElement('input');
-+			removeBtn.type = 'button';
-+			removeBtn.className = 'btn cbi-button cbi-button-remove';
-+			removeBtn.value = '<%:Delete%>';
-+			removeBtn.onclick = function() {
-+				clientRules.splice(index, 1);
-+				renderClientRuleRows();
-+			};
-+			actionCell.appendChild(removeBtn);
-+
-+			row.appendChild(enabledCell);
-+			row.appendChild(clientCell);
-+			row.appendChild(policyCell);
-+			row.appendChild(remarksCell);
-+			row.appendChild(actionCell);
-+			body.appendChild(row);
-+		});
-+	}
++		var head = stripOldServiceRules(box.value);
++		var rules = [ SERVICE_SPLIT_MARK ];
++		for (i = 0; i < chosen.length; i++) {
++			rules.push('GEOSITE,' + chosen[i].def.geosite + ',' + chosen[i].policy);
++		}
++		rules.push('# ==== end neo service split ====');
  
 -				remarkInput.oninput = function() {
 -					rule.remarks = remarkInput.value;
@@ -3622,23 +3974,18 @@ index 9a0f845..0d5843d 100644
 -				row.appendChild(actionCell);
 -				body.appendChild(row);
 -			});
-+	function addClientRule() {
-+		var firstClient = lanClients[0] || { ip: '', mac: '', name: '' };
-+		var firstPolicy = clientPolicies[0] || { name: '', label: '' };
-+		clientRules.push({
-+			enabled: true,
-+			ip_addr: firstClient.ip || '',
-+			client_mac: firstClient.mac || '',
-+			remarks: firstClient.name || firstClient.ip || '',
-+			policy_group: firstPolicy.name || ''
-+		});
-+		renderClientRuleRows();
++		box.value = head + (head === '' ? '' : '\n\n') + rules.join('\n') + '\n';
++		setServiceSplitHint('<%:Generated%> ' + chosen.length + ' <%:rules. Click Save to apply.%>');
 +		return false;
 +	}
  
 -			setPanelStatus('<%:Ready.%>', '#249400');
-+	function saveClientRules(btn) {
-+		if (!currentEditorSid) {
++	// 为每个服务自动挑选第一个 urltest / 自动选择组，省去逐个手选。
++	function autoPickServiceGroups() {
++		var grid = serviceSplitGrid();
++		var selects = grid ? grid.querySelectorAll('select') : [];
++		if (!selects.length || !domainRulesPolicies.length) {
++			setServiceSplitHint('<%:No policy available. Apply a Clash node first.%>');
 +			return false;
  		}
  
@@ -3646,56 +3993,29 @@ index 9a0f845..0d5843d 100644
 -			var groupsEl = document.getElementById('ssr-clash-modal-groups');
 -			if (!groupsEl) {
 -				return;
-+		var original = btn.value;
-+		btn.disabled = true;
-+		btn.value = '<%:Saving...%>';
-+		var payload = {
-+			sid: currentEditorSid,
-+			count: String(clientRules.length)
-+		};
-+
-+		clientRules.forEach(function(rule, idx) {
-+			var index = idx + 1;
-+			payload['rule_' + index + '_enabled'] = rule.enabled ? '1' : '0';
-+			payload['rule_' + index + '_ip_addr'] = rule.ip_addr || '';
-+			payload['rule_' + index + '_client_mac'] = rule.client_mac || '';
-+			payload['rule_' + index + '_remarks'] = rule.remarks || '';
-+			payload['rule_' + index + '_policy_group'] = rule.policy_group || '';
-+		});
-+
-+		window.ssrXHR.post('<%=luci.dispatcher.build_url("admin", "services", "shadowsocksr", "clash_client_rule_save")%>', payload, function(x, result) {
-+			btn.disabled = false;
-+			btn.value = original;
-+			if (result && result.success) {
-+				clientRules = normalizeList(result.rules);
-+				renderClientRuleRows();
-+				setPanelStatus(result.reapplied ? '<%:Custom client proxy rules saved and applied.%>' : '<%:Custom client proxy rules saved.%>', 'ok');
-+			} else {
-+				setPanelStatus('<%:Failed to save custom client proxy rules.%>', 'err');
++		var auto = '';
++		var i;
++		// ♻️ 是本 fork 给 url-test 影子组的前缀，优先选它；否则退回任意非 DIRECT/REJECT 组。
++		for (i = 0; i < domainRulesPolicies.length; i++) {
++			if (domainRulesPolicies[i].indexOf('♻️') === 0) {
++				auto = domainRulesPolicies[i];
++				break;
  			}
-+		});
-+		return false;
-+	}
- 
+-
 -			groupsEl.innerHTML = '';
 -			if (!groups || !groups.length) {
 -				groupsEl.innerHTML = '<p><%:No switchable proxy groups found.%></p>';
-+	function openClientRulesPanel(sid) {
-+		currentEditorSid = sid;
-+		setPanelStatus('<%:Loading...%>', 'busy');
-+
-+		window.ssrXHR.get('<%=luci.dispatcher.build_url("admin", "services", "shadowsocksr", "clash_client_policies")%>', {
-+			sid: sid
-+		}, function(x, result) {
-+			if (!result || !result.active) {
-+				setPanelStatus('<%:This Clash total node is not active. Apply this node first.%>', 'warn');
-+				clientPolicies = [];
-+				lanClients = [];
-+				clientRules = [];
-+				renderClientRuleRows();
- 				return;
+-				return;
++		}
++		if (!auto) {
++			for (i = 0; i < domainRulesPolicies.length; i++) {
++				var name = domainRulesPolicies[i];
++				if (name !== 'DIRECT' && name !== 'REJECT') {
++					auto = name;
++					break;
++				}
  			}
- 
+-
 -			groups.forEach(function(group) {
 -				var wrapper = document.createElement('div');
 -				wrapper.className = 'cbi-value';
@@ -3719,15 +4039,7 @@ index 9a0f845..0d5843d 100644
 -					}
 -					select.appendChild(option);
 -				});
-+			clientPolicies = normalizeList(result.policies);
-+			lanClients = normalizeList(result.clients);
-+			clientRules = normalizeList(result.rules);
-+			renderClientRuleRows();
-+			setPanelStatus('<%:Ready.%>', 'ok');
-+		});
-+		return false;
-+	}
- 
+-
 -				select.onchange = function() {
 -					setPanelStatus('<%:Switching...%>', '#0072c3');
 -						window.ssrXHR.get('<%=luci.dispatcher.build_url("admin", "services", "shadowsocksr", "clash_switch")%>', {
@@ -3743,26 +4055,14 @@ index 9a0f845..0d5843d 100644
 -						}
 -					});
 -				};
-+	// ------------------------------------------------------------ 自定义域名规则
- 
+-
 -				field.appendChild(select);
 -				wrapper.appendChild(label);
 -				wrapper.appendChild(field);
 -				groupsEl.appendChild(wrapper);
 -			});
-+	var domainRulesPolicies = [];
-+
-+	function domainRulesInput() {
-+		return $('ssr-clash-domain-rules-input');
-+	}
-+
-+	function setDomainRulesHint(text) {
-+		var el = $('ssr-clash-domain-rules-hint');
-+		if (el) {
-+			el.textContent = text || '';
  		}
-+	}
- 
+-
 -		function addClientRule() {
 -			var firstClient = lanClients[0] || { ip: '', mac: '', name: '' };
 -			var firstPolicy = clientPolicies[0] || { name: '', label: '' };
@@ -3774,64 +4074,21 @@ index 9a0f845..0d5843d 100644
 -				policy_group: firstPolicy.name || ''
 -			});
 -			renderClientRuleRows();
-+	// 模板里的目标组必须真实存在，否则整条规则会被丢掉。
-+	// 优先挑地区组，其次任意代理组，都没有就只能交给用户手改。
-+	function pickDefaultPolicy() {
-+		var preferred = ['HK', 'Proxies', 'Final'];
-+		var i;
-+		for (i = 0; i < preferred.length; i++) {
-+			if (domainRulesPolicies.indexOf(preferred[i]) >= 0) {
-+				return preferred[i];
-+			}
-+		}
-+		for (i = 0; i < domainRulesPolicies.length; i++) {
-+			var name = domainRulesPolicies[i];
-+			if (name === 'DIRECT' || name === 'REJECT' || name.indexOf('♻️') === 0) {
-+				continue;
-+			}
-+			return name;
-+		}
-+		return 'DIRECT';
-+	}
-+
-+	function buildPikpakTemplate() {
-+		var group = pickDefaultPolicy();
-+		return [
-+			'# ===== PikPak 网盘 =====',
-+			'# 下载 CDN（形如 dl-a10b-0858.mypikpak.com / dl-z01a-*.mypikpak.com）：',
-+			'# 国内直连更快，也不烧机场流量。顺序重要：这两条必须排在下面的 DOMAIN-SUFFIX 前面。',
-+			'DOMAIN-KEYWORD,dl-a10b-,DIRECT',
-+			'DOMAIN-KEYWORD,dl-z01a-,DIRECT',
-+			'# 主站 / API / 地区检测 / 下载调度：PikPak 主动屏蔽大陆 IP，必须显式走代理。',
-+			'# pikpak.io / pikpak.site 是 Cloudflare 承载的下载与调度域名（104.18.x），',
-+			'# 实测国内直连 10 秒以上无响应，同样不能漏。',
-+			'DOMAIN-SUFFIX,mypikpak.com,' + group,
-+			'DOMAIN-SUFFIX,mypikpak.net,' + group,
-+			'DOMAIN-SUFFIX,pikpak.me,' + group,
-+			'DOMAIN-SUFFIX,pikpak.io,' + group,
-+			'DOMAIN-SUFFIX,pikpak.site,' + group,
-+			'DOMAIN-SUFFIX,pikpakdrive.com,' + group
-+		].join('\n');
-+	}
-+
-+	function insertPikpakTemplate() {
-+		var box = domainRulesInput();
-+		if (!box) {
++		if (!auto) {
++			setServiceSplitHint('<%:No usable policy found.%>');
  			return false;
  		}
-+		if (box.value.indexOf('mypikpak.com') >= 0) {
-+			setPanelStatus('<%:The PikPak template is already present.%>', 'warn');
-+			return false;
-+		}
-+		var head = box.value.replace(/\s+$/, '');
-+		box.value = head + (head === '' ? '' : '\n\n') + buildPikpakTemplate() + '\n';
-+		setDomainRulesHint('<%:Template inserted. Click Save to apply.%>');
-+		return false;
-+	}
  
 -		function saveClientRules(btn) {
 -			if (!currentEditorSid) {
 -				return false;
++		for (i = 0; i < selects.length; i++) {
++			selects[i].value = auto;
++		}
++		setServiceSplitHint('<%:All services set to%> ' + auto + '.');
++		return false;
++	}
++
 +	function openDomainRulesPanel(sid) {
 +		currentEditorSid = sid;
 +		setPanelStatus('<%:Loading...%>', 'busy');
@@ -3853,6 +4110,7 @@ index 9a0f845..0d5843d 100644
 -				count: String(clientRules.length)
 -			};
 +			domainRulesPolicies = normalizeList(result.policies);
++			renderServiceSplitSelects();
 +			var box = domainRulesInput();
 +			if (box) {
 +				box.value = result.rules || '';
@@ -3958,11 +4216,11 @@ index 9a0f845..0d5843d 100644
 +	function loadGroups(sid) {
 +		if (sid) {
 +			currentPanelSid = sid;
-+		}
+ 		}
 +		if (clashUI) {
 +			clashUI.setSid(currentPanelSid);
 +			clashUI.load();
- 		}
++		}
 +	}
  
 -		window.ssrClashAddClientRule = function() {
@@ -4344,19 +4602,18 @@ index 9a0f845..0d5843d 100644
 -			if (modalMask) {
 -				modalMask.onclick = closePanel;
 -			}
-+		var domainSaveBtn = $('ssr-clash-domain-rules-save');
-+		if (domainSaveBtn) {
-+			domainSaveBtn.onclick = function() {
-+				return saveDomainRules(this);
-+			};
++		var serviceSplitApplyBtn = $('ssr-service-split-apply');
++		if (serviceSplitApplyBtn) {
++			serviceSplitApplyBtn.onclick = generateServiceRules;
 +		}
  
 -			updateClashPanelMain();
 -		}, 0);
 -	})();
 -	</script>
-+		if (modalCloseBtn) {
-+			modalCloseBtn.onclick = closePanel;
++		var serviceSplitDefaultBtn = $('ssr-service-split-default');
++		if (serviceSplitDefaultBtn) {
++			serviceSplitDefaultBtn.onclick = autoPickServiceGroups;
 +		}
  
 -	<div id="ssr-clash-main-buttons">
@@ -4382,18 +4639,11 @@ index 9a0f845..0d5843d 100644
 -			title="<%:Mihomo Pannel%>"
 -			data-sid="<%=current_sid%>" />
 -	</div>
-+		var nav = $('ssr-clash-nav');
-+		if (nav) {
-+			nav.addEventListener('click', function(ev) {
-+				var item = navItemOf(ev.target);
-+				if (!item) {
-+					return;
-+				}
-+				var mode = item.getAttribute('data-mode');
-+				if (mode) {
-+					activateMode(mode);
-+				}
-+			});
++		var domainSaveBtn = $('ssr-clash-domain-rules-save');
++		if (domainSaveBtn) {
++			domainSaveBtn.onclick = function() {
++				return saveDomainRules(this);
++			};
 +		}
  
 -	<div id="ssr-clash-modal-mask"></div>
@@ -4431,6 +4681,24 @@ index 9a0f845..0d5843d 100644
 -		<div id="ssr-clash-modal-groups"></div>
 -	</div>
 -</div>
++		if (modalCloseBtn) {
++			modalCloseBtn.onclick = closePanel;
++		}
++
++		var nav = $('ssr-clash-nav');
++		if (nav) {
++			nav.addEventListener('click', function(ev) {
++				var item = navItemOf(ev.target);
++				if (!item) {
++					return;
++				}
++				var mode = item.getAttribute('data-mode');
++				if (mode) {
++					activateMode(mode);
++				}
++			});
++		}
++
 +		if (modalMask) {
 +			modalMask.onclick = closePanel;
 +		}
@@ -4589,7 +4857,7 @@ index 9d5cb76..379455e 100644
  //]]>
  </script>
 diff --git a/luasrc/view/shadowsocksr/component.htm b/luasrc/view/shadowsocksr/component.htm
-index a1d040d..774579f 100644
+index 646bf79..6f02f83 100644
 --- a/luasrc/view/shadowsocksr/component.htm
 +++ b/luasrc/view/shadowsocksr/component.htm
 @@ -3,7 +3,7 @@
@@ -4601,7 +4869,7 @@ index a1d040d..774579f 100644
  		},
  		xray: {
  			label: '<%:Xray-core%>',
-@@ -166,14 +166,17 @@
+@@ -161,14 +161,17 @@
  			action.innerHTML = doUpgrade ? '<%:Processing...%>' : '';
  		}
  
@@ -4627,7 +4895,7 @@ index a1d040d..774579f 100644
  
  	function queryLocalComponentInfo() {
  		var action = document.getElementById('component-action');
-@@ -319,14 +322,17 @@
+@@ -314,14 +317,17 @@
  			action.innerHTML = doUpgrade ? '<%:Processing...%>' : '';
  		}
  
@@ -4653,7 +4921,7 @@ index a1d040d..774579f 100644
  
  	function queryLocalGeoInfo() {
  		var action = document.getElementById('geo-action');
-@@ -354,9 +360,17 @@
+@@ -349,9 +355,17 @@
  		return geoMeta[component] ? geoMeta[component].help : '';
  	}
  
@@ -4673,7 +4941,7 @@ index a1d040d..774579f 100644
  	}, 0);
  //]]>
  </script>
-@@ -453,10 +467,10 @@
+@@ -448,10 +462,10 @@
  							</div>
  							<select id="component-mirror" class="cbi-input-select component-selector" onchange="onMirrorChange()">
  								<option value="direct" selected="selected"><%:GitHub Direct%></option>
@@ -4687,7 +4955,7 @@ index a1d040d..774579f 100644
  						</div>
  						<div class="component-select-item">
 diff --git a/po/templates/ssr-plus.pot b/po/templates/ssr-plus.pot
-index ce5cdf3..9625414 100644
+index 6b889b7..825c1e3 100644
 --- a/po/templates/ssr-plus.pot
 +++ b/po/templates/ssr-plus.pot
 @@ -8,6 +8,14 @@ msgid ""
@@ -4852,7 +5120,7 @@ index ce5cdf3..9625414 100644
  msgstr ""
  
  #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:10
-@@ -3379,6 +3439,207 @@ msgstr ""
+@@ -3369,6 +3429,207 @@ msgstr ""
  msgid "Minimum idle sessions"
  msgstr ""
  
@@ -5060,14 +5328,14 @@ index ce5cdf3..9625414 100644
  msgid "Naive HTTP/3 (QUIC)"
  msgstr ""
  
-@@ -3392,4 +3653,5 @@ msgid "Naive ECH config list (base64)"
+@@ -3382,4 +3643,5 @@ msgid "Naive ECH config list (base64)"
  msgstr ""
  
  msgid "Naive transport"
 +>>>>>>> theirs
  msgstr ""
 diff --git a/po/zh_Hans/ssr-plus.po b/po/zh_Hans/ssr-plus.po
-index 903ae55..390e2c6 100644
+index cdf9b5f..57855ad 100644
 --- a/po/zh_Hans/ssr-plus.po
 +++ b/po/zh_Hans/ssr-plus.po
 @@ -10,6 +10,14 @@ msgstr ""
@@ -5225,7 +5493,7 @@ index 903ae55..390e2c6 100644
  
  #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:10
  msgid ""
-@@ -2729,10 +2817,6 @@ msgstr "该部分目前无任何内容。"
+@@ -2722,10 +2810,6 @@ msgstr "该部分目前无任何内容。"
  msgid "Through proxy update"
  msgstr "通过代理更新"
  
@@ -5236,7 +5504,7 @@ index 903ae55..390e2c6 100644
  #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/advanced_switch_compact.htm:106
  msgid "Timeout"
  msgstr "超时"
-@@ -2910,6 +2994,26 @@ msgstr "发现可升级版本"
+@@ -2903,6 +2987,26 @@ msgstr "发现可升级版本"
  msgid "Upgrade completed"
  msgstr "升级完成"
  
@@ -5263,7 +5531,7 @@ index 903ae55..390e2c6 100644
  #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:162
  #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:315
  msgid "Upgrading..."
-@@ -3862,6 +3966,192 @@ msgstr "对被代理的 UDP/443 流量处理方式"
+@@ -3851,6 +3955,192 @@ msgstr "对被代理的 UDP/443 流量处理方式"
  #~ msgid "Include Mihomo (Clash Support)"
  #~ msgstr "包含 Mihomo（Clash 支持）"
  
@@ -5456,11 +5724,10 @@ index 903ae55..390e2c6 100644
  msgid "Idle session check interval (seconds)"
  msgstr "空闲会话检查间隔（秒）"
  
-@@ -3886,6 +4176,41 @@ msgstr "国内 IPv6 地址库更新地址"
+@@ -3875,6 +4165,39 @@ msgstr "国内 IPv6 地址库更新地址"
  msgid "China IPv6 Data"
  msgstr "国内 IPv6 地址库"
  
-+<<<<<<< ours
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm
 +msgid "Custom Domain Rules"
 +msgstr "自定义分流规则"
@@ -5494,20 +5761,60 @@ index 903ae55..390e2c6 100644
 +
 +msgid "skipped"
 +msgstr "跳过"
-+=======
  msgid "Naive HTTP/3 (QUIC)"
  msgstr "Naive HTTP/3（QUIC）"
  
-@@ -3900,3 +4225,4 @@ msgstr "Naive ECH 配置列表（Base64）"
- 
+@@ -3890,6 +4213,45 @@ msgstr "Naive ECH 配置列表（Base64）"
  msgid "Naive transport"
  msgstr "Naive 传输协议"
-+>>>>>>> theirs
+ 
++msgid "Service split routing"
++msgstr "按服务分流"
++
++msgid "like NeoHomeProxy"
++msgstr "仿 NeoHomeProxy"
++
++msgid "Pick an outbound for each service. One GEOSITE rule per service is generated into the box below; leave untouched to skip."
++msgstr "为每个服务选择出口。每个服务会生成一条 GEOSITE 规则写入下方文本框；不选择则跳过。"
++
++msgid "Generate service rules"
++msgstr "生成服务分流规则"
++
++msgid "Auto-pick fastest group"
++msgstr "自动选用最优组"
++
++msgid "AI Services (Non-Mainland China)"
++msgstr "AI 服务（非中国大陆）"
++
++msgid "Do not route"
++msgstr "不配置"
++
++msgid "No policy available. Apply a Clash node first."
++msgstr "没有可用策略组，请先应用一个 Clash 节点。"
++
++msgid "No service selected."
++msgstr "未选择任何服务。"
++
++msgid "Generated"
++msgstr "已生成"
++
++msgid "rules. Click Save to apply."
++msgstr "条规则，点「保存」生效。"
++
++msgid "All services set to"
++msgstr "所有服务已设为"
++
++msgid "No usable policy found."
++msgstr "未找到可用策略组。"
++
+ msgid "Enable UPnP/NAT-PMP"
+ msgstr "启用 UPnP/NAT-PMP"
+ 
 diff --git a/root/etc/init.d/shadowsocksr b/root/etc/init.d/shadowsocksr
-index bc43b4c..ee36d0c 100755
+index f2ceb4c..4ecd9ef 100755
 --- a/root/etc/init.d/shadowsocksr
 +++ b/root/etc/init.d/shadowsocksr
-@@ -593,6 +593,7 @@ clash_cache() {
+@@ -599,6 +599,7 @@ clash_cache() {
  	[ "$(uci_get_by_name "$sid" type)" = "clash" ] || return 1
  	mkdir -p "$TMP_PATH" "$CLASH_CONFIG_DIR"
  	download_clash_config "$sid"
@@ -5515,7 +5822,7 @@ index bc43b4c..ee36d0c 100755
  }
  
  filter_clash_yaml_proxies() {
-@@ -622,6 +623,63 @@ filter_clash_yaml_proxies() {
+@@ -628,6 +629,63 @@ filter_clash_yaml_proxies() {
  	rm -f "$names_file" "$removed_file"
  }
  
@@ -5579,7 +5886,7 @@ index bc43b4c..ee36d0c 100755
  prepare_clash_runtime_config() {
  	local sid="$1"
  	local local_port="$2"
-@@ -635,6 +693,9 @@ prepare_clash_runtime_config() {
+@@ -641,6 +699,9 @@ prepare_clash_runtime_config() {
  	local merge_stats
  	local filled_groups
  	local stripped_script_rules
@@ -5589,7 +5896,7 @@ index bc43b4c..ee36d0c 100755
  	local clash_secret
  	local dns_ipv4_only
  	local dns_mode
-@@ -650,6 +711,8 @@ prepare_clash_runtime_config() {
+@@ -656,6 +717,8 @@ prepare_clash_runtime_config() {
  	merge_stats=""
  	filled_groups=0
  	stripped_script_rules=0
@@ -5598,7 +5905,7 @@ index bc43b4c..ee36d0c 100755
  	clash_secret="$(get_clash_api_secret "$sid")"
  	dns_ipv4_only="$(get_filter_aaaa)"
  	dns_mode="$(uci_get_by_type global pdnsd_enable 0)"
-@@ -671,6 +734,7 @@ prepare_clash_runtime_config() {
+@@ -677,6 +740,7 @@ prepare_clash_runtime_config() {
  		bind-address: "$(ipv6_enabled && echo '*' || echo '0.0.0.0')"
  		ipv6: $(ipv6_enabled && echo true || echo false)
  		routing-mark: $CLASH_OUTBOUND_MARK
@@ -5606,7 +5913,7 @@ index bc43b4c..ee36d0c 100755
  		profile:
  		  store-selected: true
  		tun:
-@@ -709,12 +773,26 @@ prepare_clash_runtime_config() {
+@@ -715,12 +779,26 @@ prepare_clash_runtime_config() {
  	stripped_script_rules="$(printf '%s\n' "$merge_stats" | sed -n 's/.*stripped_script_rules=\([0-9][0-9]*\).*/\1/p' | tail -n1)"
  	[ -n "$filled_groups" ] || filled_groups=0
  	[ -n "$stripped_script_rules" ] || stripped_script_rules=0
@@ -5633,7 +5940,7 @@ index bc43b4c..ee36d0c 100755
  
  	client_policy_stats="$(/usr/bin/lua "$CLASH_YAML_HELPER" append_client_policy_rules "$runtime_file" "$sid" 2>/dev/null)" || true
  	client_rules="$(printf '%s\n' "$client_policy_stats" | sed -n 's/.*client_rules=\([0-9][0-9]*\).*/\1/p' | tail -n1)"
-@@ -739,6 +817,71 @@ prepare_clash_runtime_config() {
+@@ -745,6 +823,71 @@ prepare_clash_runtime_config() {
  	link_mihomo_geodata "$workdir"
  }
  
@@ -5705,7 +6012,7 @@ index bc43b4c..ee36d0c 100755
  resolve_global_clash_socks_port() {
  	local socks_enabled
  	local socks_server
-@@ -1015,9 +1158,12 @@ start_v2ray_with_mihomo() {
+@@ -1021,9 +1164,12 @@ start_v2ray_with_mihomo() {
  	workdir="$(get_v2ray_mihomo_workdir "$instance_key")"
  	protocol_name="$(uci_get_by_name "$sid" v2ray_protocol)"
  	[ -n "$protocol_name" ] || protocol_name="$(uci_get_by_name "$sid" type)"
@@ -5721,7 +6028,7 @@ index bc43b4c..ee36d0c 100755
  }
  
  start_socks5_udp_with_ipt2socks() {
-@@ -1107,7 +1253,46 @@ ln_start_bin() {
+@@ -1113,7 +1259,46 @@ ln_start_bin() {
  		_exit 2
  	}
  	ulimit -n 1000000
@@ -5769,7 +6076,7 @@ index bc43b4c..ee36d0c 100755
  }
  
  check_run_environment() {
-@@ -2496,8 +2681,13 @@ Start_Run() {
+@@ -2501,8 +2686,13 @@ Start_Run() {
  			return 1
  		}
  		clash_workdir="$(get_clash_workdir "$GLOBAL_SERVER")"
@@ -5786,10 +6093,10 @@ index bc43b4c..ee36d0c 100755
  	socks5)
  		if start_socks5_redir_with_ipt2socks "$GLOBAL_SERVER" "$tcp_port" "$threads"; then
 diff --git a/root/usr/share/shadowsocksr/clash_yaml.lua b/root/usr/share/shadowsocksr/clash_yaml.lua
-index 2099ede..4300863 100644
+index 354b196..14d5daf 100644
 --- a/root/usr/share/shadowsocksr/clash_yaml.lua
 +++ b/root/usr/share/shadowsocksr/clash_yaml.lua
-@@ -253,6 +253,526 @@ local function fill_empty_proxy_groups(doc)
+@@ -254,6 +254,526 @@ local function fill_empty_proxy_groups(doc)
  	return changed
  end
  
@@ -6316,7 +6623,7 @@ index 2099ede..4300863 100644
  local function strip_incompatible_script_rules(doc)
  	local kept = {}
  	local removed = 0
-@@ -293,8 +813,11 @@ local function prepare(input_path, output_path)
+@@ -294,8 +814,11 @@ local function prepare(input_path, output_path)
  	end
  
  	strip_runtime_conflicts(doc)
@@ -6328,7 +6635,7 @@ index 2099ede..4300863 100644
  	local ok, rendered = pcall(lyaml.dump, { doc })
  	if not ok or not rendered then
  		io.stderr:write("dump_failed\n")
-@@ -302,7 +825,9 @@ local function prepare(input_path, output_path)
+@@ -303,7 +826,9 @@ local function prepare(input_path, output_path)
  	end
  
  	write_file(output_path, rendered)
@@ -6339,7 +6646,7 @@ index 2099ede..4300863 100644
  	return true
  end
  
-@@ -320,8 +845,15 @@ local function merge(raw_path, overlay_path, output_path)
+@@ -321,8 +846,15 @@ local function merge(raw_path, overlay_path, output_path)
  	end
  
  	strip_runtime_conflicts(raw_doc)
@@ -6355,7 +6662,7 @@ index 2099ede..4300863 100644
  	local merged = deep_merge(raw_doc, overlay_doc)
  	local ok, rendered = pcall(lyaml.dump, { merged })
  	if not ok or not rendered then
-@@ -330,7 +862,11 @@ local function merge(raw_path, overlay_path, output_path)
+@@ -331,7 +863,11 @@ local function merge(raw_path, overlay_path, output_path)
  	end
  
  	write_file(output_path, rendered)
@@ -6385,7 +6692,7 @@ index 0810b88..64e1d56 100644
  	option filter_words '过期/重置/套餐/剩余/网址/QQ群/官网/防失联/回国'
  
 diff --git a/root/usr/share/shadowsocksr/update_components.sh b/root/usr/share/shadowsocksr/update_components.sh
-index 257f8f2..572d9df 100644
+index 1948c69..2265b55 100644
 --- a/root/usr/share/shadowsocksr/update_components.sh
 +++ b/root/usr/share/shadowsocksr/update_components.sh
 @@ -2,7 +2,12 @@
@@ -6410,7 +6717,7 @@ index 257f8f2..572d9df 100644
  			;;
  		ghproxy_cc)
  			printf 'https://ghproxy.cc/%s' "$raw_url"
-@@ -294,19 +299,86 @@ effective_url() {
+@@ -244,19 +249,86 @@ effective_url() {
  	printf '%s' "$url"
  }
  
@@ -6502,7 +6809,7 @@ index 257f8f2..572d9df 100644
  	local url="$1"
  	local output="$2"
  	local wget_cmd
-@@ -315,10 +387,39 @@ download_file() {
+@@ -265,10 +337,39 @@ download_file() {
  		return 0
  	fi
  
@@ -6543,7 +6850,7 @@ index 257f8f2..572d9df 100644
  store_geo_version() {
  	local geo="$1"
  	local version="$2"
-@@ -851,6 +952,13 @@ v2ray_geoip_upgrade() {
+@@ -801,6 +902,13 @@ v2ray_geoip_upgrade() {
  
  	trap "rm -rf '$tmp_dir'" EXIT INT TERM
  
@@ -6557,7 +6864,7 @@ index 257f8f2..572d9df 100644
  	if ! download_file "$download_url" "$tmp_dir/geoip.dat"; then
  		log_kv success 0
  		log_kv message 'Download failed'
-@@ -939,6 +1047,13 @@ v2ray_geosite_upgrade() {
+@@ -889,6 +997,13 @@ v2ray_geosite_upgrade() {
  
  	trap "rm -rf '$tmp_dir'" EXIT INT TERM
  
@@ -6571,7 +6878,7 @@ index 257f8f2..572d9df 100644
  	if ! download_file "$download_url" "$tmp_dir/geosite.dat"; then
  		log_kv success 0
  		log_kv message 'Download failed'
-@@ -997,6 +1112,17 @@ get_helloworld_latest_tag() {
+@@ -947,6 +1062,17 @@ get_helloworld_latest_tag() {
  	printf '%s' "$tag"
  }
  
@@ -6589,7 +6896,7 @@ index 257f8f2..572d9df 100644
  select_xray_asset() {
  	local asset_list="$1"
  	local pm="$2"
-@@ -1252,12 +1378,12 @@ get_mainprogram_latest_info() {
+@@ -1137,12 +1263,12 @@ get_mainprogram_latest_info() {
  	local pm release_html tag version asset asset_list url
  
  	pm="$(detect_package_manager)" || return 2

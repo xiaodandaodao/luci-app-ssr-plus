@@ -47,8 +47,7 @@ end
 local SUPPORTED_COMPONENTS = {
 	mainprogram = true,
 	xray = true,
-	mihomo = true,
-	naiveproxy = true
+	mihomo = true
 }
 local SUPPORTED_GEO_COMPONENTS = {
 	{ name = "country_mmdb", require = nil },

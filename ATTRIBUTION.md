@@ -9,9 +9,9 @@
 | 项目 | 值 |
 |---|---|
 | 上游仓库 | `https://github.com/fw876/helloworld` |
-| 基线 tag | **v196.19** |
-| 基线 commit | `16617be`（luci-app-ssr-plus: fix legacy SS subscription parsing with Xray） |
-| 包版本 | `luci-app-ssr-plus` `196-r1906`（上游 v196.19 为 `196-r19`）<br>版本号规则：`<上游 release><两位本方修订序>`，即「上游 r19 的第 6 版」= `1906`（第 1 版 `1901`，第 2 版 `1902`，第 3 版 `1903`，第 4 版 `1904`，第 5 版 `1905`） |
+| 基线 tag | **v198.5** |
+| 基线 commit | `c9525e6`（luci-app-ssr-plus: bump version to v198.5） |
+| 包版本 | `luci-app-ssr-plus` `198-r2005`（上游 v198.5 为 `198-r5`）<br>版本号规则：`<上游 release><两位本方修订序>`；跨大版本时沿用现有前缀以保证单调递增，故上游 v198.5 的第 1 版为 `2005`（v198.2 的第 1/2 版为 `2001` / `2002`） |
 | 许可证 | GPL-3.0（随仓库保留上游 `LICENSE` 原文，未改动） |
 
 上游 monorepo 里 `luci-app-ssr-plus/` 是一个子目录，本仓库把它**提升为仓库根**：
@@ -43,7 +43,7 @@
 冲突裁决：`Makefile` 的 `PKG_RELEASE` 取我们的（同步当时为 `1901`，现为 `1906`）；`po/zh_Hans/ssr-plus.po`
 两边的新增条目都保留（我们的 Clash 面板文案 + 上游 IPv6/AnyTLS 文案）。
 
-### ①–⑦ 本仓库的改动
+### ①–⑪ 本仓库的改动
 
 以下十批改动：
 
@@ -234,6 +234,18 @@ DOMAIN-SUFFIX,pikpakdrive.com,HK
 > 走的是当时 Final 链条上的节点（台湾），属意外行为。两者都解析到 Cloudflare `104.18.x`，
 > 路由器直连实测 10 秒以上无响应，必须走代理。其中 `pikpak.io` 随 r1905 发布，
 > `pikpak.site` 在 r1905 发出后几分钟才发现，随 r1906 补入。
+
+### ⑪ 按服务分流配置器（2002 引入，2005 随上游同步一并发布）
+
+在 ⑩ 的自定义规则输入框上方增加一组按服务选出口的下拉框，复用 Mihomo 运行时的策略组列表。
+选中服务后一键生成 `GEOSITE,<tag>,<策略组>` 规则写入输入框，保存即可生效；重复生成会先清掉
+上一次由配置器写入的标记段落，不会叠加。GEOSITE 标签来自 `v2ray-geosite` / `meta-rules-dat`，
+若固件数据库缺少对应标签，该条规则不会命中，可退化成 `DOMAIN-SUFFIX` 手写规则。
+
+| 文件 | 改动 |
+|---|---|
+| `luasrc/view/shadowsocksr/clash_main_panel.htm` | 新增 8 个服务的出口下拉、生成/自动选组按钮、明暗主题样式与 JS 逻辑（去重标记、策略组刷新后保留已选值） |
+| `po/zh_Hans/ssr-plus.po` | 新增 13 条中文文案；同时修掉此前因误留 git 冲突标记导致后续翻译整体丢失的问题 |
 
 ## 3. 本仓库新增的非上游文件
 
