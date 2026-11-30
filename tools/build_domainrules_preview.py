@@ -54,6 +54,14 @@ ZH = {
     "Example": "例如",
     "Insert PikPak Template": "插入 PikPak 模板",
     "Available targets": "可用目标组",
+    "Service split routing": "按服务分流",
+    "like NeoHomeProxy": "仿 NeoHomeProxy",
+    "Pick an outbound for each service. One GEOSITE rule per service is generated into the box below; leave untouched to skip.":
+        "为每个服务选择出口。每个服务会生成一条 GEOSITE 规则写入下方文本框；不选择则跳过。",
+    "Generate service rules": "生成服务分流规则",
+    "Auto-pick fastest group": "自动选用最优组",
+    "AI Services (Non-Mainland China)": "AI 服务（非中国大陆）",
+    "Do not route": "不配置",
 }
 
 # 模拟后端返回的规则内容（与 buildPikpakTemplate 等价）
@@ -78,11 +86,23 @@ DOMAIN-SUFFIX,pikpak.me,HK
 DOMAIN-SUFFIX,pikpak.io,HK
 DOMAIN-SUFFIX,pikpak.site,HK
 DOMAIN-SUFFIX,pikpakdrive.com,HK
+
+# --- neo service split ---
+GEOSITE,youtube,♻️ 自动选优
+GEOSITE,tiktok,♻️ 自动选优
+GEOSITE,telegram,策略组 A
+GEOSITE,twitter,策略组 A
+GEOSITE,google,策略组 B
+GEOSITE,cloudflare,DIRECT
+GEOSITE,github,策略组 A
+GEOSITE,category-ai-!cn,策略组 B
+# ==== end neo service split ====
 """
 
-POLICIES = ["Apple", "Bahamut", "Bilibili", "DIRECT", "Disney", "Final", "GLOBAL",
-            "Google", "HK", "Hiboxmax", "JP", "Microsoft", "Netflix", "OpenAI",
-            "Proxies", "REJECT", "SG", "Spotify", "TW", "US", "YouTube", "香港优化"]
+POLICIES = ["♻️ 自动选优", "策略组 A", "策略组 B", "Apple", "Bahamut", "Bilibili",
+            "DIRECT", "Disney", "Final", "GLOBAL", "Google", "HK", "Hiboxmax", "JP",
+            "Microsoft", "Netflix", "OpenAI", "Proxies", "REJECT", "SG", "Spotify",
+            "TW", "US", "YouTube", "香港优化"]
 
 # 探针：把关键元素的真实计算样式写进 <pre>，配合
 #   Chrome --headless --dump-dom 即可读出，用来断言对比度而不是靠肉眼。
@@ -162,6 +182,33 @@ def build(dark, theme_css=None, probe=False):
         '<span id="ssr-clash-domain-rules-hint" class="ssr-domain-rules-hint"></span>',
         '<span id="ssr-clash-domain-rules-hint" class="ssr-domain-rules-hint">'
         '可用目标组: ' + " / ".join(POLICIES[:14]) + " …</span>")
+
+    # 服务分流配置器：静态预览里没有 JS，手工塞入模拟下拉，展示落地后的样子
+    svc_labels = [
+        ("YouTube", "♻️ 自动选优"), ("TikTok", "♻️ 自动选优"),
+        ("Telegram", "策略组 A"), ("Twitter / X", "策略组 A"),
+        ("Google", "策略组 B"), ("Cloudflare", "DIRECT"),
+        ("GitHub", "策略组 A"), ("AI Services (Non-Mainland China)", "策略组 B"),
+    ]
+    opts = ['<option>不配置</option>'] + ['<option>%s</option>' % p for p in POLICIES[:6]]
+    rows = []
+    for label, picked in svc_labels:
+        chosen_opts = []
+        for o in opts:
+            nm = o.replace('<option>', '').replace('</option>', '')
+            sel = ' selected' if nm == picked else ''
+            chosen_opts.append('<option%s>%s</option>' % (sel, nm))
+        rows.append(
+            '<div class="ssr-service-split-row">'
+            '<span class="ssr-service-split-label" title="%s">%s</span>'
+            '<select class="ssr-service-split-select">%s</select></div>'
+            % (label, label, ''.join(chosen_opts)))
+    grid_html = '<div class="ssr-service-split-grid" id="ssr-service-split-grid">%s</div>' % ''.join(rows)
+    body = body.replace('<div class="ssr-service-split-grid" id="ssr-service-split-grid"></div>', grid_html)
+    body = body.replace(
+        '<span class="ssr-service-split-hint" id="ssr-service-split-hint"></span>',
+        '<span class="ssr-service-split-hint" id="ssr-service-split-hint">'
+        '已生成 8 条规则，点「保存」生效。</span>')
 
     # 只让 domainrules 这一个页签可见；弹窗改为静态排布
     harness_css = """

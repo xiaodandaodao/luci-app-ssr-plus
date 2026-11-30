@@ -228,12 +228,23 @@ __COMPONENT_SCRIPT__
     return copy;
   }
 
+  // 域名规则页签的「可用目标组」下拉：直接用 mock 里的组名 + 内置策略。
+  function mockPolicies() {
+    var names = [];
+    (MOCK.groups || []).forEach(function(g) { if (g.name) { names.push(g.name); } });
+    names.push('DIRECT', 'REJECT');
+    return names;
+  }
+
   var stubXHR = {
     get: function(url, params, cb) {
       var u = String(url);
       var payload;
       if (u.indexOf('delay') >= 0) {
         payload = { success: true, delays: {} };
+      } else if (u.indexOf('custom_rules') >= 0 && u.indexOf('save') < 0) {
+        // 服务分流配置器需要 active/policies/rules 三字段
+        payload = { active: true, sid: 'demo', policies: mockPolicies(), rules: '' };
       } else {
         payload = freshMock();
       }

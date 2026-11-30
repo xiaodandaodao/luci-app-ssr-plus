@@ -4176,7 +4176,6 @@ msgstr "国内 IPv6 地址库更新地址"
 msgid "China IPv6 Data"
 msgstr "国内 IPv6 地址库"
 
-<<<<<<< ours
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm
 msgid "Custom Domain Rules"
 msgstr "自定义分流规则"
@@ -4210,7 +4209,6 @@ msgstr "生效"
 
 msgid "skipped"
 msgstr "跳过"
-=======
 msgid "Naive HTTP/3 (QUIC)"
 msgstr "Naive HTTP/3（QUIC）"
 
@@ -4225,4 +4223,42 @@ msgstr "Naive ECH 配置列表（Base64）"
 
 msgid "Naive transport"
 msgstr "Naive 传输协议"
->>>>>>> theirs
+
+msgid "Service split routing"
+msgstr "按服务分流"
+
+msgid "like NeoHomeProxy"
+msgstr "仿 NeoHomeProxy"
+
+msgid "Pick an outbound for each service. One GEOSITE rule per service is generated into the box below; leave untouched to skip."
+msgstr "为每个服务选择出口。每个服务会生成一条 GEOSITE 规则写入下方文本框；不选择则跳过。"
+
+msgid "Generate service rules"
+msgstr "生成服务分流规则"
+
+msgid "Auto-pick fastest group"
+msgstr "自动选用最优组"
+
+msgid "AI Services (Non-Mainland China)"
+msgstr "AI 服务（非中国大陆）"
+
+msgid "Do not route"
+msgstr "不配置"
+
+msgid "No policy available. Apply a Clash node first."
+msgstr "没有可用策略组，请先应用一个 Clash 节点。"
+
+msgid "No service selected."
+msgstr "未选择任何服务。"
+
+msgid "Generated"
+msgstr "已生成"
+
+msgid "rules. Click Save to apply."
+msgstr "条规则，点「保存」生效。"
+
+msgid "All services set to"
+msgstr "所有服务已设为"
+
+msgid "No usable policy found."
+msgstr "未找到可用策略组。"
