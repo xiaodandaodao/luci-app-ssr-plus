@@ -17,7 +17,6 @@ detect_firewall() {
 		nftables)
 			USE_NFT=1  
 			NFT="nft"
-			echolog "ssr-rules: Using nftables"
 			;;
 		iptables)
 			USE_NFT=0
@@ -1386,9 +1385,7 @@ start_auto_update_daemon() {
 			sleep "$AUTO_UPDATE_INTERVAL"
 			if [ -x "/usr/bin/ssr-rules" ]; then
 				# -C returns 0 if rules are OK, non-zero if need update
-				if /usr/bin/ssr-rules -C >/dev/null 2>&1; then
-					logger -t ssr-rules[daemon] "Rules status OK, no update needed"
-				else
+				if ! /usr/bin/ssr-rules -C >/dev/null 2>&1; then
 					logger -t ssr-rules[daemon] "Rules changed or missing, updating persistence"
 					if /usr/bin/ssr-rules -P >/dev/null 2>&1; then
 						logger -t ssr-rules[daemon] "Persistence rules updated successfully"
@@ -1609,6 +1606,10 @@ done
 if [ "$CHECK_STATUS" = "1" ]; then
 	check_nftables_status
 	exit $?
+fi
+
+if [ "$USE_NFT" = "1" ]; then
+	echolog "ssr-rules: Using nftables"
 fi
 
 if [ "$STOP_AUTO_UPDATE" = "1" ]; then

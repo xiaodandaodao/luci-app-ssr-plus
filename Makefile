@@ -1,14 +1,16 @@
 include $(TOPDIR)/rules.mk
 
-LUCI_TITLE:=luci-app-ssr-plus
-LUCI_PKGARCH:=all
 PKG_NAME:=luci-app-ssr-plus
 PKG_VERSION:=198
+<<<<<<< ours
 # PKG_RELEASE 编码规则：<上游 release><两位本方修订序>
 #   上游 v198.5 的第 1 版 = 2005；同一基线上的下一次修订 = 2006。
 #   必须是纯数字且单调递增 —— apk 的 "-r" 后只接受整数（RE13 这类写法会被 mkpkg 拒绝），
 #   数字编码同时保证 opkg/apk 都会把它判定为「比旧版新」的升级。
 PKG_RELEASE:=2005
+=======
+PKG_RELEASE:=6
+>>>>>>> theirs
 
 PKG_CONFIG_DEPENDS:= \
 	CONFIG_PACKAGE_$(PKG_NAME)_Iptables_Transparent_Proxy \
@@ -16,10 +18,10 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_PACKAGE_$(PKG_NAME)_INCLUDE_NONE_V2RAY \
 	CONFIG_PACKAGE_$(PKG_NAME)_INCLUDE_Xray \
 	CONFIG_PACKAGE_$(PKG_NAME)_INCLUDE_ChinaDNS_NG \
-	CONFIG_PACKAGE_$(PKG_NAME)_INCLUDE_DNS2TCP \
 	CONFIG_PACKAGE_$(PKG_NAME)_INCLUDE_MosDNS \
 	CONFIG_PACKAGE_$(PKG_NAME)_INCLUDE_Http_Proxy \
 	CONFIG_PACKAGE_$(PKG_NAME)_INCLUDE_Mihomo \
+	CONFIG_PACKAGE_$(PKG_NAME)_INCLUDE_GeoData \
 	CONFIG_PACKAGE_$(PKG_NAME)_INCLUDE_Shadow_TLS \
 	CONFIG_PACKAGE_$(PKG_NAME)_INCLUDE_Kcptun \
 	CONFIG_PACKAGE_$(PKG_NAME)_INCLUDE_NaiveProxy \
@@ -32,14 +34,21 @@ PKG_CONFIG_DEPENDS:= \
 	CONFIG_PACKAGE_$(PKG_NAME)_INCLUDE_ShadowsocksR_Libev_Client \
 	CONFIG_PACKAGE_$(PKG_NAME)_INCLUDE_ShadowsocksR_Libev_Server
 
-LUCI_TITLE:=SS/SSR/V2Ray/Trojan/NaiveProxy/Tuic/ShadowTLS/Hysteria/AnyTLS/Socks5/Clash LuCI interface
+LUCI_TITLE:=LuCI support for SSR-Plus (Multi-protocol Proxy)
 LUCI_PKGARCH:=all
 LUCI_DEPENDS:= \
 	+libuci-lua +lua +luci-compat +dns2tcp +dnsmasq-full \
-	+ip-full +lua-neturl +libuci-lua +microsocks +ipt2socks +lyaml \
-	+resolveip +curl +nping +coreutils-timeout \
+	+ip-full +lua-neturl +microsocks +ipt2socks +lyaml \
+	+resolveip +curl +nping +coreutils +coreutils-timeout \
+	+idn2 \
 	+PACKAGE_$(PKG_NAME)_INCLUDE_ChinaDNS_NG:chinadns-ng \
 	+PACKAGE_$(PKG_NAME)_INCLUDE_MosDNS:mosdns \
+	+PACKAGE_$(PKG_NAME)_INCLUDE_Http_Proxy:3proxy \
+	+PACKAGE_$(PKG_NAME)_INCLUDE_Mihomo:mihomo \
+	+PACKAGE_$(PKG_NAME)_INCLUDE_Mihomo:v2ray-geoip \
+	+PACKAGE_$(PKG_NAME)_INCLUDE_GeoData:v2ray-geoip \
+	+PACKAGE_$(PKG_NAME)_INCLUDE_GeoData:v2ray-geosite \
+	+PACKAGE_$(PKG_NAME)_INCLUDE_Xray:xray-core \
 	+PACKAGE_$(PKG_NAME)_INCLUDE_Shadow_TLS:shadow-tls \
 	+PACKAGE_$(PKG_NAME)_INCLUDE_Kcptun:kcptun-client \
 	+PACKAGE_$(PKG_NAME)_INCLUDE_NaiveProxy:naiveproxy \
@@ -62,24 +71,24 @@ choice
 config PACKAGE_$(PKG_NAME)_Iptables_Transparent_Proxy
 	bool "Iptables Transparent Proxy"
 	depends on !PACKAGE_firewall4
-	select PACKAGE_dnsmasq_full_ipset
-	select PACKAGE_ipset
-	select PACKAGE_iptables
-	select PACKAGE_iptables-zz-legacy
-	select PACKAGE_iptables-mod-conntrack-extra
-	select PACKAGE_iptables-mod-iprange
-	select PACKAGE_iptables-mod-socket
-	select PACKAGE_iptables-mod-tproxy
-	select PACKAGE_kmod-ipt-nat
+	select PACKAGE_dnsmasq_full_ipset if PACKAGE_$(PKG_NAME)
+	select PACKAGE_ipset if PACKAGE_$(PKG_NAME)
+	select PACKAGE_iptables if PACKAGE_$(PKG_NAME)
+	select PACKAGE_iptables-zz-legacy if PACKAGE_$(PKG_NAME)
+	select PACKAGE_iptables-mod-conntrack-extra if PACKAGE_$(PKG_NAME)
+	select PACKAGE_iptables-mod-iprange if PACKAGE_$(PKG_NAME)
+	select PACKAGE_iptables-mod-socket if PACKAGE_$(PKG_NAME)
+	select PACKAGE_iptables-mod-tproxy if PACKAGE_$(PKG_NAME)
+	select PACKAGE_kmod-ipt-nat if PACKAGE_$(PKG_NAME)
 
 config PACKAGE_$(PKG_NAME)_Nftables_Transparent_Proxy
 	bool "Nftables Transparent Proxy"
 	depends on PACKAGE_firewall4
-	select PACKAGE_dnsmasq_full_nftset
-	select PACKAGE_nftables
-	select PACKAGE_kmod-nft-socket
-	select PACKAGE_kmod-nft-tproxy
-	select PACKAGE_kmod-nft-nat
+	select PACKAGE_dnsmasq_full_nftset if PACKAGE_$(PKG_NAME)
+	select PACKAGE_nftables if PACKAGE_$(PKG_NAME)
+	select PACKAGE_kmod-nft-socket if PACKAGE_$(PKG_NAME)
+	select PACKAGE_kmod-nft-tproxy if PACKAGE_$(PKG_NAME)
+	select PACKAGE_kmod-nft-nat if PACKAGE_$(PKG_NAME)
 endchoice
 
 choice
@@ -113,7 +122,6 @@ choice
 
 	config PACKAGE_$(PKG_NAME)_INCLUDE_Xray
 	bool "Xray-core"
-	select PACKAGE_xray-core
 endchoice
 
 config PACKAGE_$(PKG_NAME)_INCLUDE_ChinaDNS_NG
@@ -126,19 +134,14 @@ config PACKAGE_$(PKG_NAME)_INCLUDE_MosDNS
 
 config PACKAGE_$(PKG_NAME)_INCLUDE_Http_Proxy
 	bool "Include HTTP(S) Proxy Server"
-	select PACKAGE_3proxy
 	default y if (aarch64||arm||i386||loongarch64||riscv64||x86_64)
 
 config PACKAGE_$(PKG_NAME)_INCLUDE_Mihomo
 	bool "Include Mihomo (Clash Support)"
-	select PACKAGE_mihomo
-	select PACKAGE_v2ray-geoip
 	default y if i386||loongarch64||riscv64||x86_64
 
 config PACKAGE_$(PKG_NAME)_INCLUDE_GeoData
 	bool "Include GeoData (GeoIP and GeoSite)"
-	select PACKAGE_v2ray-geoip
-	select PACKAGE_v2ray-geosite
 	default y if i386||x86_64
 
 config PACKAGE_$(PKG_NAME)_INCLUDE_Shadow_TLS
