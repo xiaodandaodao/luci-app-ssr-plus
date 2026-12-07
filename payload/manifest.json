@@ -1,13 +1,13 @@
 {
   "format": 1,
-  "generated_from_version": "198-r2005",
-  "generated_from_commit": "8329835",
+  "generated_from_version": "198-r2006",
+  "generated_from_commit": "724391c",
   "patch": "ssrplus-local-changes.patch",
   "packages": {
     "app": "luci-app-ssr-plus",
     "i18n": "luci-i18n-ssr-plus-zh-cn"
   },
-  "mtime": 1796038753,
+  "mtime": 1796633859,
   "files": [
     {
       "target": "app",
@@ -15,7 +15,7 @@
       "source": "luci-app-ssr-plus/luasrc/controller/shadowsocksr.lua",
       "new": false,
       "mode": "0644",
-      "sha256": "c699dfc4afad86c01de23f8740a343e029f8f605f5c23f4866273171cc86a989"
+      "sha256": "80462a2307fff38b029ad4cc0cbb7a6d0200c24bbbe0ae0e026f1a0bc196bd62"
     },
     {
       "target": "app",
@@ -23,7 +23,7 @@
       "source": "luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/component.lua",
       "new": false,
       "mode": "0644",
-      "sha256": "0f94513be249242a0740734f4cdaae4d24248cfe2da80bdd2d31a791c5400749"
+      "sha256": "d354583340c407274e59dfff9006362c3c7bc19f007a9a82a5122e5fe7cf9aa7"
     },
     {
       "target": "app",
@@ -63,7 +63,7 @@
       "source": "luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm",
       "new": false,
       "mode": "0644",
-      "sha256": "da13380786139f948aaf388c8b2c6c1c99f7d1627a0e87544e1475161f852984"
+      "sha256": "e5b0e5694ed6d014b4fa6f0fb6bbc0c55ff4fd4fea0a4a3905c3746a0ad1bc87"
     },
     {
       "target": "i18n",
@@ -79,7 +79,7 @@
       "source": "luci-app-ssr-plus/root/etc/init.d/shadowsocksr",
       "new": false,
       "mode": "0755",
-      "sha256": "16fb0f1ec7305b60b257f0b7b1ab1e8a4956732948a850130dcc70f5c08f9813"
+      "sha256": "a7e152409a2be7a899617ad7ada4643254c11144479312790f1fb14a33d2968c"
     },
     {
       "target": "app",
@@ -103,7 +103,7 @@
       "source": "luci-app-ssr-plus/root/usr/share/shadowsocksr/update_components.sh",
       "new": false,
       "mode": "0644",
-      "sha256": "e062d3e466d71ea1de11b3c5ad6fffa362b94528906e765ab4acb0a1d31f961d"
+      "sha256": "b55ebdf0b6a8db066ac80dea362ee39b7d416314bf580020ad10002f23f61dc6"
     }
   ]
 }

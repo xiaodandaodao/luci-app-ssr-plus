@@ -60,13 +60,14 @@ mirror_wrap_url() {
 		direct|"")
 			printf '%s' "$raw_url"
 			;;
-<<<<<<< ours
 		ghproxy)
 			printf 'https://ghproxy.net/%s' "$raw_url"
-=======
+			;;
+		ghproxy_cc)
+			printf 'https://ghproxy.cc/%s' "$raw_url"
+			;;
 		gh-proxy)
 			printf 'https://gh-proxy.com/%s' "$raw_url"
->>>>>>> theirs
 			;;
 		gh-proxy_org)
 			printf 'https://gh-proxy.org/%s' "$raw_url"

@@ -1,22 +1,22 @@
 diff --git a/Makefile b/Makefile
-index d35bc83..a716117 100644
+index aba0a31..adc4d9c 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -4,7 +4,11 @@ LUCI_TITLE:=luci-app-ssr-plus
- LUCI_PKGARCH:=all
+@@ -2,7 +2,11 @@ include $(TOPDIR)/rules.mk
+ 
  PKG_NAME:=luci-app-ssr-plus
  PKG_VERSION:=198
--PKG_RELEASE:=5
+-PKG_RELEASE:=6
 +# PKG_RELEASE 编码规则：<上游 release><两位本方修订序>
-+#   上游 v198.5 的第 1 版 = 2005；同一基线上的下一次修订 = 2006。
++#   上游 v198.6 的第 1 版 = 2006；同一基线上的下一次修订 = 2007。
 +#   必须是纯数字且单调递增 —— apk 的 "-r" 后只接受整数（RE13 这类写法会被 mkpkg 拒绝），
 +#   数字编码同时保证 opkg/apk 都会把它判定为「比旧版新」的升级。
-+PKG_RELEASE:=2005
++PKG_RELEASE:=2006
  
  PKG_CONFIG_DEPENDS:= \
  	CONFIG_PACKAGE_$(PKG_NAME)_Iptables_Transparent_Proxy \
 diff --git a/luasrc/controller/shadowsocksr.lua b/luasrc/controller/shadowsocksr.lua
-index eefb088..79c748d 100644
+index 10c191f..6d88a6a 100644
 --- a/luasrc/controller/shadowsocksr.lua
 +++ b/luasrc/controller/shadowsocksr.lua
 @@ -17,6 +17,33 @@ local COMPONENT_HELPER = "/usr/share/shadowsocksr/update_components.sh"
@@ -596,16 +596,18 @@ index eefb088..79c748d 100644
  	local sid = luci.http.formvalue("sid")
  	local active_sid = resolve_active_clash_sid(sid)
 diff --git a/luasrc/model/cbi/shadowsocksr/component.lua b/luasrc/model/cbi/shadowsocksr/component.lua
-index 8d670cd..9d6daaf 100644
+index 3b65d12..5073bdd 100644
 --- a/luasrc/model/cbi/shadowsocksr/component.lua
 +++ b/luasrc/model/cbi/shadowsocksr/component.lua
-@@ -12,10 +12,10 @@ s = m:section(SimpleSection)
+@@ -12,11 +12,13 @@ s = m:section(SimpleSection)
  
  o = m:field(ListValue, "component_mirror", translate("Mirror URL"))
  o:value("direct", translate("GitHub Direct"))
--o:value("ghproxy", "mirror.ghproxy.com")
 +o:value("ghproxy", "ghproxy.net")
- o:value("ghproxy_cc", "ghproxy.cc")
++o:value("ghproxy_cc", "ghproxy.cc")
+ o:value("gh-proxy", "gh-proxy.com")
+ o:value("gh-proxy_org", "gh-proxy.org")
+ o:value("ghproxy_link", "ghproxy.link")
  o:value("ghfast", "ghfast.top")
 -o:value("jsdelivr", "cdn.jsdelivr.net")
 +o:value("jsdelivr", "jsdelivr.net")
@@ -4857,7 +4859,7 @@ index 9d5cb76..379455e 100644
  //]]>
  </script>
 diff --git a/luasrc/view/shadowsocksr/component.htm b/luasrc/view/shadowsocksr/component.htm
-index 646bf79..6f02f83 100644
+index e92608f..2c7dcad 100644
 --- a/luasrc/view/shadowsocksr/component.htm
 +++ b/luasrc/view/shadowsocksr/component.htm
 @@ -3,7 +3,7 @@
@@ -4941,13 +4943,15 @@ index 646bf79..6f02f83 100644
  	}, 0);
  //]]>
  </script>
-@@ -448,10 +462,10 @@
+@@ -448,11 +462,13 @@
  							</div>
  							<select id="component-mirror" class="cbi-input-select component-selector" onchange="onMirrorChange()">
  								<option value="direct" selected="selected"><%:GitHub Direct%></option>
--								<option value="ghproxy">mirror.ghproxy.com</option>
 +								<option value="ghproxy">ghproxy.net</option>
- 								<option value="ghproxy_cc">ghproxy.cc</option>
++								<option value="ghproxy_cc">ghproxy.cc</option>
+ 								<option value="gh-proxy">gh-proxy.com</option>
+ 								<option value="gh-proxy_org">gh-proxy.org</option>
+ 								<option value="ghproxy_link">ghproxy.link</option>
  								<option value="ghfast">ghfast.top</option>
 -								<option value="jsdelivr">cdn.jsdelivr.net</option>
 +								<option value="jsdelivr">jsdelivr.net</option>
@@ -5811,7 +5815,7 @@ index cdf9b5f..57855ad 100644
  msgstr "启用 UPnP/NAT-PMP"
  
 diff --git a/root/etc/init.d/shadowsocksr b/root/etc/init.d/shadowsocksr
-index f2ceb4c..4ecd9ef 100755
+index 42ac4bd..23beb01 100755
 --- a/root/etc/init.d/shadowsocksr
 +++ b/root/etc/init.d/shadowsocksr
 @@ -599,6 +599,7 @@ clash_cache() {
@@ -6692,7 +6696,7 @@ index 0810b88..64e1d56 100644
  	option filter_words '过期/重置/套餐/剩余/网址/QQ群/官网/防失联/回国'
  
 diff --git a/root/usr/share/shadowsocksr/update_components.sh b/root/usr/share/shadowsocksr/update_components.sh
-index 1948c69..2265b55 100644
+index 0a08cca..131b306 100644
 --- a/root/usr/share/shadowsocksr/update_components.sh
 +++ b/root/usr/share/shadowsocksr/update_components.sh
 @@ -2,7 +2,12 @@
@@ -6708,16 +6712,20 @@ index 1948c69..2265b55 100644
  XRAY_BINARY="/usr/bin/xray"
  
  # Geo 数据文件 URL
-@@ -56,7 +61,7 @@ mirror_wrap_url() {
+@@ -55,6 +60,12 @@ mirror_wrap_url() {
+ 		direct|"")
  			printf '%s' "$raw_url"
  			;;
- 		ghproxy)
--			printf 'https://mirror.ghproxy.com/%s' "$raw_url"
++		ghproxy)
 +			printf 'https://ghproxy.net/%s' "$raw_url"
++			;;
++		ghproxy_cc)
++			printf 'https://ghproxy.cc/%s' "$raw_url"
++			;;
+ 		gh-proxy)
+ 			printf 'https://gh-proxy.com/%s' "$raw_url"
  			;;
- 		ghproxy_cc)
- 			printf 'https://ghproxy.cc/%s' "$raw_url"
-@@ -244,19 +249,86 @@ effective_url() {
+@@ -247,19 +258,86 @@ effective_url() {
  	printf '%s' "$url"
  }
  
@@ -6809,7 +6817,7 @@ index 1948c69..2265b55 100644
  	local url="$1"
  	local output="$2"
  	local wget_cmd
-@@ -265,10 +337,39 @@ download_file() {
+@@ -268,10 +346,39 @@ download_file() {
  		return 0
  	fi
  
@@ -6850,7 +6858,7 @@ index 1948c69..2265b55 100644
  store_geo_version() {
  	local geo="$1"
  	local version="$2"
-@@ -801,6 +902,13 @@ v2ray_geoip_upgrade() {
+@@ -804,6 +911,13 @@ v2ray_geoip_upgrade() {
  
  	trap "rm -rf '$tmp_dir'" EXIT INT TERM
  
@@ -6864,7 +6872,7 @@ index 1948c69..2265b55 100644
  	if ! download_file "$download_url" "$tmp_dir/geoip.dat"; then
  		log_kv success 0
  		log_kv message 'Download failed'
-@@ -889,6 +997,13 @@ v2ray_geosite_upgrade() {
+@@ -892,6 +1006,13 @@ v2ray_geosite_upgrade() {
  
  	trap "rm -rf '$tmp_dir'" EXIT INT TERM
  
@@ -6878,7 +6886,7 @@ index 1948c69..2265b55 100644
  	if ! download_file "$download_url" "$tmp_dir/geosite.dat"; then
  		log_kv success 0
  		log_kv message 'Download failed'
-@@ -947,6 +1062,17 @@ get_helloworld_latest_tag() {
+@@ -950,6 +1071,17 @@ get_helloworld_latest_tag() {
  	printf '%s' "$tag"
  }
  
@@ -6896,7 +6904,7 @@ index 1948c69..2265b55 100644
  select_xray_asset() {
  	local asset_list="$1"
  	local pm="$2"
-@@ -1137,12 +1263,12 @@ get_mainprogram_latest_info() {
+@@ -1140,12 +1272,12 @@ get_mainprogram_latest_info() {
  	local pm release_html tag version asset asset_list url
  
  	pm="$(detect_package_manager)" || return 2
