@@ -6,6 +6,8 @@ name: 上游跟踪与自动发布
 #   · 有更新且三方合并干净                      → 合并 → 推进版本号 → 重生成补丁与载荷
 #                                                 → 推 main → 打 tag → 触发 build.yml 发 Release
 #   · 有更新但撞上我们改过的文件                → 开 PR + 发 issue，交给你裁决
+#                                                 （冲突是预期状态，不该让 job 判死；
+#                                                   同名分支已存在时不覆盖人工裁决进度）
 #
 # 手动触发时可以：指定同步到哪个上游 tag、只检测不落地（dry_run）、
 # 同步但不发版（no_release）。
@@ -146,19 +148,29 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$BRANCH"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "::warning::没有可提交的冲突内容，跳过分支推送"
+
+          # 幂等：同名冲突分支可能已由上一次运行推送（甚至已在人工裁决中）。
+          # 此时不能从 main 新建同名分支再普通 push —— 必然 non-fast-forward 失败。
+          # 直接复用远端分支，只更新 PR/issue 描述，绝不覆盖人工进度。
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            echo "::notice::冲突分支 ${BRANCH} 已存在，保留现有裁决进度，仅刷新描述"
           else
-            git commit -m "chore: 同步上游 ${NEW_TAG}（存在冲突待裁决）"
-            git push -u origin "$BRANCH"
+            git checkout -b "$BRANCH"
+            git add -A
+            if git diff --cached --quiet; then
+              echo "::warning::没有可提交的冲突内容，跳过分支推送"
+            else
+              git commit -m "chore: 同步上游 ${NEW_TAG}（存在冲突待裁决）"
+              git push -u origin "$BRANCH"
+            fi
           fi
 
           {
             echo "自动同步上游 \`${BASE_TAG}\` → \`${NEW_TAG}\` 时，下面这些文件三方合并不干净："
             echo
-            python3 tools/auto_sync.py conflicts | sed 's/^/- `/; s/$/`/'
+            echo "_以检测阶段的 overlap_files 为准；精确的冲突标记请见冲突分支上的文件。_"
+            echo
+            jq -r '(.overlap_files // [])[] | "- `\(.)`"' /tmp/check.json
             echo
             echo "## 裁决原则"
             echo
@@ -184,13 +196,29 @@ jobs:
 
           existing="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' || true)"
           if [ -n "$existing" ] && [ "$existing" != "null" ]; then
-            gh pr edit "$existing" --body-file /tmp/pr_body.md
-            echo "::warning::已存在的 PR #${existing} 内容已更新"
+            gh pr edit "$existing" --body-file /tmp/pr_body.md \
+              && echo "::notice::已存在的 PR #${existing} 内容已更新" \
+              || echo "::warning::PR #${existing} 描述更新失败，请手动检查权限"
             echo "pr=${existing}" >> "$GITHUB_STEP_SUMMARY"
           else
-            gh pr create --base main --head "$BRANCH" \
-              --title "chore: 同步上游 ${NEW_TAG}（存在冲突待裁决）" \
-              --body-file /tmp/pr_body.md --label upstream-sync
+            # 仓库默认禁止 Actions 建 PR（即使 workflow 声明了 pull-requests: write）。
+            # 建不成不算失败：给出手动建 PR 的链接，让你照着分支裁决即可。
+            if gh pr create --base main --head "$BRANCH" \
+                --title "chore: 同步上游 ${NEW_TAG}（存在冲突待裁决）" \
+                --body-file /tmp/pr_body.md --label upstream-sync; then
+              echo "::notice::已创建 PR"
+            else
+              echo "::warning::GitHub Actions 无建 PR 权限，冲突分支已推送，请手动建 PR"
+              echo "::notice::手动建 PR：https://github.com/${GITHUB_REPOSITORY}/compare/main...${BRANCH}"
+              # 描述写进 summary，手动建 PR 时可直接复制
+              {
+                echo "## 手动建 PR（Actions 无建 PR 权限）"
+                echo
+                echo "链接：https://github.com/${GITHUB_REPOSITORY}/compare/main...${BRANCH}"
+                echo
+                cat /tmp/pr_body.md
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
           fi
 
       - name: 冲突转人工（发 issue）
@@ -209,14 +237,15 @@ jobs:
             echo
             [ -n "$PR_URL" ] && echo "PR：${PR_URL}"
             echo
-            echo "冲突文件见 \`conflicts.txt\`（也列在 PR 描述里）。合并前请跑："
+            echo "冲突文件见 PR 描述 / step summary（基于检测阶段的 overlap_files）。合并前请跑："
             echo
             echo '```bash'
             echo "python3 tools/auto_sync.py finalize ${NEW_TAG} $(jq -r .new_release /tmp/check.json)"
             echo '```'
           } > /tmp/issue_body.md
           gh issue create --title "上游 ${NEW_TAG} 同步存在冲突，需要人工裁决" \
-            --body-file /tmp/issue_body.md --label upstream-sync
+            --body-file /tmp/issue_body.md --label upstream-sync \
+            || echo "::warning::issue 创建失败（可能无权限），冲突分支与 step summary 已保留裁决信息"
 
       # ------------------------------------------------ 干净路径：一路到底
       - name: 静态校验
