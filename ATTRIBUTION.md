@@ -9,9 +9,9 @@
 | 项目 | 值 |
 |---|---|
 | 上游仓库 | `https://github.com/fw876/helloworld` |
-| 基线 tag | **v198.5** |
-| 基线 commit | `c9525e6`（luci-app-ssr-plus: bump version to v198.5） |
-| 包版本 | `luci-app-ssr-plus` `198-r2005`（上游 v198.5 为 `198-r5`）<br>版本号规则：`<上游 release><两位本方修订序>`；跨大版本时沿用现有前缀以保证单调递增，故上游 v198.5 的第 1 版为 `2005`（v198.2 的第 1/2 版为 `2001` / `2002`） |
+| 基线 tag | **v198.6** |
+| 基线 commit | `c9525e6`（luci-app-ssr-plus: bump version to v198.6） |
+| 包版本 | `luci-app-ssr-plus` `198-r2006`（上游 v198.6 为 `198-r5`）<br>版本号规则：`<上游 release><两位本方修订序>`；跨大版本时沿用现有前缀以保证单调递增，故上游 v198.6 的第 1 版为 `2005`（v198.2 的第 1/2 版为 `2001` / `2002`） |
 | 许可证 | GPL-3.0（随仓库保留上游 `LICENSE` 原文，未改动） |
 
 上游 monorepo 里 `luci-app-ssr-plus/` 是一个子目录，本仓库把它**提升为仓库根**：
