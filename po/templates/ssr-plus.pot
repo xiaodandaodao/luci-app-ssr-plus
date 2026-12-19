@@ -8,14 +8,6 @@ msgid ""
 "fragmentation."
 msgstr ""
 
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:716
-msgid "%d picked"
-msgstr ""
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:708
-msgid "+ Custom Group"
-msgstr ""
-
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/server.lua:103
 msgid "0"
 msgstr ""
@@ -272,19 +264,9 @@ msgstr ""
 msgid "Auto Update Server subscription, GFW list and CHN route"
 msgstr ""
 
-<<<<<<< ours
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:712
-msgid "Auto pick fastest"
-msgstr ""
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:918
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1720
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1736
-=======
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1040
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1965
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1981
->>>>>>> theirs
 msgid "BBR"
 msgstr ""
 
@@ -357,16 +339,8 @@ msgstr ""
 msgid "Camouflage Type"
 msgstr ""
 
-<<<<<<< ours
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:718
-msgid "Cancel"
-msgstr ""
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/server-config.lua:229
-=======
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1002
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/server-config.lua:239
->>>>>>> theirs
 msgid "Certificate File Path"
 msgstr ""
 
@@ -646,19 +620,11 @@ msgid ""
 "(tcp://8.8.8.8 or tls://dns.google:853)"
 msgstr ""
 
-<<<<<<< ours
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:709
-msgid "Custom Groups"
-msgstr ""
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:625
-=======
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:619
 msgid "Custom HTTP Headers"
 msgstr ""
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:712
->>>>>>> theirs
 msgid "Custom Plugin Path"
 msgstr ""
 
@@ -782,10 +748,6 @@ msgstr ""
 
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/subscribe_actions_footer.htm:160
 msgid "Delete failed:"
-msgstr ""
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:723
-msgid "Delete this group"
 msgstr ""
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/control.lua:112
@@ -1126,15 +1088,7 @@ msgstr ""
 msgid "Filter Words splited by /"
 msgstr ""
 
-<<<<<<< ours
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:715
-msgid "Filter nodes..."
-msgstr ""
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1389
-=======
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1565
->>>>>>> theirs
 msgid "FinalMask"
 msgstr ""
 
@@ -1284,15 +1238,7 @@ msgstr ""
 msgid "Grant UCI access for luci-app-ssr-plus"
 msgstr ""
 
-<<<<<<< ours
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:710
-msgid "Group name"
-msgstr ""
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1224
-=======
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1399
->>>>>>> theirs
 msgid "Gun"
 msgstr ""
 
@@ -1553,10 +1499,6 @@ msgstr ""
 msgid "KcpTun Version"
 msgstr ""
 
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:713
-msgid "Keywords, comma separated"
-msgstr ""
-
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/control.lua:32
 msgid "LAN Access Control"
 msgstr ""
@@ -1706,17 +1648,8 @@ msgid ""
 "entries are included when updating all subscriptions."
 msgstr ""
 
-<<<<<<< ours
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:711
-msgid "Manual select"
-msgstr ""
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:47
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:90
-=======
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:43
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:85
->>>>>>> theirs
 msgid "Matching release asset not found"
 msgstr ""
 
@@ -1841,15 +1774,7 @@ msgstr ""
 msgid "Nanjing Xinfeng 114DNS (114.114.114.114)"
 msgstr ""
 
-<<<<<<< ours
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:722
-msgid "Need a group name and at least one node."
-msgstr ""
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:920
-=======
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1042
->>>>>>> theirs
 msgid "New Reno"
 msgstr ""
 
@@ -1917,15 +1842,7 @@ msgid ""
 "the table."
 msgstr ""
 
-<<<<<<< ours
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:714
-msgid "Nodes are matched by keyword, so the group survives subscription updates. Pick nodes below, or type keywords directly."
-msgstr ""
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/advanced.lua:300
-=======
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/advanced.lua:304
->>>>>>> theirs
 msgid "Noise"
 msgstr ""
 
@@ -2460,21 +2377,9 @@ msgstr ""
 msgid "Save current subscribe settings"
 msgstr ""
 
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:721
-msgid "Save failed."
-msgstr ""
-
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/subscribe_actions_footer.htm:112
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/subscribe_actions_footer.htm:135
 msgid "Save failed:"
-msgstr ""
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:720
-msgid "Saved. Mihomo reloaded without restarting."
-msgstr ""
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:719
-msgid "Saving and reloading..."
 msgstr ""
 
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:763
@@ -2872,14 +2777,8 @@ msgstr ""
 
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:14
 msgid ""
-<<<<<<< ours
-"The online upgrade downloads the latest luci-app-ssr-plus package from the "
-"xiaodandaodao/luci-app-ssr-plus GitHub releases and installs the matching IPK "
-"or APK package for this system."
-=======
 "The online upgrade downloads and installs the matching Mihomo IPK or APK "
 "package for this system from fw876/helloworld releases."
->>>>>>> theirs
 msgstr ""
 
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:10
@@ -3589,19 +3488,53 @@ msgstr ""
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1922
 msgid "xudpProxyUDP443"
 msgstr ""
-<<<<<<< ours
 
-msgid "Idle session check interval (seconds)"
+msgid "%d picked"
 msgstr ""
 
-msgid "Idle session timeout (seconds)"
+msgid "+ Custom Group"
 msgstr ""
 
-msgid "Minimum idle sessions"
+msgid "Auto pick fastest"
 msgstr ""
 
-<<<<<<< ours
+msgid "Cancel"
+msgstr ""
+
 msgid "Client Rules"
+msgstr ""
+
+msgid "Custom Groups"
+msgstr ""
+
+msgid "Delete this group"
+msgstr ""
+
+msgid "Filter nodes..."
+msgstr ""
+
+msgid "Group name"
+msgstr ""
+
+msgid "Keywords, comma separated"
+msgstr ""
+
+msgid "Manual select"
+msgstr ""
+
+msgid "Need a group name and at least one node."
+msgstr ""
+
+msgid "Nodes are matched by keyword, so the group survives subscription updates. Pick nodes below, or type keywords directly."
+msgstr ""
+
+msgid "Save failed."
+msgstr ""
+
+msgid "Saved. Mihomo reloaded without restarting."
+msgstr ""
+
+msgid "Saving and reloading..."
 msgstr ""
 
 msgid "URL-Test Address"
@@ -3620,6 +3553,12 @@ msgid "URL-Test Tolerance"
 msgstr ""
 
 msgid "Switch only when a node is faster by more than this value (milliseconds)."
+msgstr ""
+
+msgid ""
+"The online upgrade downloads the latest luci-app-ssr-plus package from the "
+"xiaodandaodao/luci-app-ssr-plus GitHub releases and installs the matching IPK "
+"or APK package for this system."
 msgstr ""
 
 msgid "Upgrade completed. Reloading the page to apply the new interface."
@@ -3647,9 +3586,6 @@ msgid "Effective Node:"
 msgstr ""
 
 msgid "Delay"
-msgstr ""
-
-msgid "Test URL"
 msgstr ""
 
 msgid "Interval"
@@ -3745,28 +3681,34 @@ msgstr ""
 msgid "Clash Auto Selecting"
 msgstr ""
 
-msgid "Subscription configs are almost all manual selectors: the node you picked stays selected even after it goes down. Turning this on adds one auto group to every selector — same members, but Mihomo keeps picking whichever is fastest. Keep selecting individual nodes freely; choose the auto group in the panel to hand control back to Mihomo."
+msgid ""
+"Subscription configs are almost all manual selectors: the node you"
+" picked stays selected even after it goes down. Turning this on ad"
+"ds one auto group to every selector — same members, but Mihomo kee"
+"ps picking whichever is fastest. Keep selecting individual nodes f"
+"reely; choose the auto group in the panel to hand control back to "
+"Mihomo."
 msgstr ""
 
 msgid "Apply After Start"
 msgstr ""
 
-msgid "Automatically point every selector at its auto group each time the service starts. Turn it off to switch manually in the Proxy Group panel."
+msgid ""
+"Automatically point every selector at its auto group each time the"
+" service starts. Turn it off to switch manually in the Proxy Group"
+" panel."
 msgstr ""
 
-msgid "IPv6 Traffic Proxy"
+msgid "Idle session check interval (seconds)"
+msgstr ""
+
+msgid "Idle session timeout (seconds)"
+msgstr ""
+
+msgid "Minimum idle sessions"
 msgstr ""
 
 msgid "Proxy IPv6 traffic using the selected running mode (requires nftables). Allow AAAA replies while enabled and restore the DNS filter when stopped."
-msgstr ""
-
-msgid "IPv6 proxy requires nftables."
-msgstr ""
-
-msgid "China IPv6 list update URL"
-msgstr ""
-
-msgid "China IPv6 Data"
 msgstr ""
 
 msgid "Custom Domain Rules"
@@ -3800,7 +3742,8 @@ msgid "applied"
 msgstr ""
 
 msgid "skipped"
-=======
+msgstr ""
+
 msgid "Naive HTTP/3 (QUIC)"
 msgstr ""
 
@@ -3813,8 +3756,41 @@ msgstr ""
 msgid "Naive ECH config list (base64)"
 msgstr ""
 
-msgid "Naive transport"
->>>>>>> theirs
+msgid "Service split routing"
 msgstr ""
-=======
->>>>>>> theirs
+
+msgid "like NeoHomeProxy"
+msgstr ""
+
+msgid "Pick an outbound for each service. One GEOSITE rule per service is generated into the box below; leave untouched to skip."
+msgstr ""
+
+msgid "Generate service rules"
+msgstr ""
+
+msgid "Auto-pick fastest group"
+msgstr ""
+
+msgid "AI Services (Non-Mainland China)"
+msgstr ""
+
+msgid "Do not route"
+msgstr ""
+
+msgid "No policy available. Apply a Clash node first."
+msgstr ""
+
+msgid "No service selected."
+msgstr ""
+
+msgid "Generated"
+msgstr ""
+
+msgid "rules. Click Save to apply."
+msgstr ""
+
+msgid "All services set to"
+msgstr ""
+
+msgid "No usable policy found."
+msgstr ""

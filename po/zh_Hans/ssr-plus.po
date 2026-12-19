@@ -10,14 +10,6 @@ msgstr ""
 "\"1-3\" 是 TCP 的流切片，应用于客户端第 1 至第 3 次写数据。\"tlshello\" 是 "
 "TLS 握手包切片。"
 
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:716
-msgid "%d picked"
-msgstr "已选 %d 个"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:708
-msgid "+ Custom Group"
-msgstr "+ 自定义组"
-
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/server.lua:103
 msgid "0"
 msgstr ""
@@ -276,19 +268,9 @@ msgstr "自动更新"
 msgid "Auto Update Server subscription, GFW list and CHN route"
 msgstr "自动更新服务器订阅、GFW 列表和中国大陆 IP 段"
 
-<<<<<<< ours
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:712
-msgid "Auto pick fastest"
-msgstr "自动选最快"
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:918
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1720
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1736
-=======
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1040
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1965
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1981
->>>>>>> theirs
 msgid "BBR"
 msgstr ""
 
@@ -361,16 +343,8 @@ msgstr "伪装域名"
 msgid "Camouflage Type"
 msgstr "伪装类型"
 
-<<<<<<< ours
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:718
-msgid "Cancel"
-msgstr "取消"
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/server-config.lua:229
-=======
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1002
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/server-config.lua:239
->>>>>>> theirs
 msgid "Certificate File Path"
 msgstr "证书文件路径"
 
@@ -518,10 +492,6 @@ msgstr "客户端规则已导出为 CSV 文件。"
 msgid "Client rules imported from CSV file. Click Save to apply."
 msgstr "客户端规则已从 CSV 文件导入，请点击保存生效。"
 
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:56
-msgid "Client Rules"
-msgstr "客户端规则"
-
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:1110
 msgid "Client supports manual IP or IP/CIDR input."
 msgstr "客户端支持手动输入 IP 或 IP/CIDR。"
@@ -655,19 +625,11 @@ msgid ""
 msgstr ""
 "格式为tcp://IP:Port或tls://域名:Port (tcp://8.8.8.8或tls://dns.google:853)"
 
-<<<<<<< ours
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:709
-msgid "Custom Groups"
-msgstr "自定义节点组"
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:625
-=======
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:619
 msgid "Custom HTTP Headers"
 msgstr "自定义 HTTP 头部"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:712
->>>>>>> theirs
 msgid "Custom Plugin Path"
 msgstr "自定义插件路径"
 
@@ -796,10 +758,6 @@ msgstr "删除所有订阅节点"
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/subscribe_actions_footer.htm:160
 msgid "Delete failed:"
 msgstr "删除失败："
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:723
-msgid "Delete this group"
-msgstr "删除这个组"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/control.lua:112
 msgid "Deny Domain List"
@@ -943,71 +901,7 @@ msgstr "启用 ML-DSA-65 (可选)"
 msgid "Enable Mihomo core"
 msgstr "启用 Mihomo 核心"
 
-<<<<<<< ours
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:715
-msgid "Filter nodes..."
-msgstr "筛选节点..."
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:710
-msgid "Group name"
-msgstr "组名"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:713
-msgid "Keywords, comma separated"
-msgstr "关键字，逗号分隔"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:711
-msgid "Manual select"
-msgstr "手动选择"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:722
-msgid "Need a group name and at least one node."
-msgstr "需要填写组名，并至少选择一个节点。"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:714
-msgid "Nodes are matched by keyword, so the group survives subscription updates. Pick nodes below, or type keywords directly."
-msgstr "按关键字匹配节点，订阅更新后依然有效。可以在下面勾选节点，也可以直接填关键字。"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:721
-msgid "Save failed."
-msgstr "保存失败。"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:720
-msgid "Saved. Mihomo reloaded without restarting."
-msgstr "已保存，Mihomo 热重载完成，无需重启。"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:719
-msgid "Saving and reloading..."
-msgstr "正在保存并重载..."
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:601
-msgid "URL-Test Address"
-msgstr "URL-Test 测速地址"
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:607
-msgid "Leave empty to reuse the URL Test Address above."
-msgstr "留空则复用上方的「URL 测试地址」。"
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:609
-msgid "URL-Test Interval"
-msgstr "URL-Test 测速间隔"
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:612
-msgid "Seconds between two health checks (minimum 30)."
-msgstr "两次测速之间的间隔秒数（最小 30）。"
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:616
-msgid "URL-Test Tolerance"
-msgstr "URL-Test 切换容差"
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:619
-msgid "Switch only when a node is faster by more than this value (milliseconds)."
-msgstr "仅当某节点快出该值（毫秒）以上时才切换，避免频繁抖动。"
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1699
-=======
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1943
->>>>>>> theirs
 msgid ""
 "Enable Multipath TCP, need to be enabled in both server and client "
 "configuration."
@@ -2908,20 +2802,11 @@ msgstr "心跳包发送间隔（单位：秒）"
 
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:14
 msgid ""
-<<<<<<< ours
-"The online upgrade downloads the latest luci-app-ssr-plus package from the "
-"xiaodandaodao/luci-app-ssr-plus GitHub releases and installs the matching IPK "
-"or APK package for this system."
-msgstr ""
-"在线更新会从 xiaodandaodao/luci-app-ssr-plus 发布页下载最新 luci-app-ssr-plus，"
-"并根据当前系统安装匹配的 IPK 或 APK 包。"
-=======
 "The online upgrade downloads and installs the matching Mihomo IPK or APK "
 "package for this system from fw876/helloworld releases."
 msgstr ""
 "在线升级会从 fw876/helloworld 发布页下载并安装适配当前系统的 Mihomo IPK 或 "
 "APK 软件包。"
->>>>>>> theirs
 
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:10
 msgid ""
@@ -2960,6 +2845,10 @@ msgstr "该部分目前无任何内容。"
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:500
 msgid "Through proxy update"
 msgstr "通过代理更新"
+
+#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:502
+msgid "Through proxy update list, Not Recommended"
+msgstr "通过路由器自身代理更新订阅"
 
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/advanced_switch_compact.htm:106
 msgid "Timeout"
@@ -3142,33 +3031,8 @@ msgstr "发现可升级版本"
 msgid "Upgrade completed"
 msgstr "升级完成"
 
-<<<<<<< ours
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:352
-msgid "Upgrade completed. Reloading the page to apply the new interface."
-msgstr "升级完成，正在刷新页面以加载新界面。"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:358
-msgid "Upgrade completed. Restart SSR Plus to apply the new version."
-msgstr "升级完成，请重启 SSR Plus 以应用新版本。"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:363
-msgid "Upgrade completed. Reloading service to apply the new version."
-msgstr "升级完成，正在重载服务以应用新版本。"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:368
-msgid "Service reloaded. The new version is now in use."
-msgstr "服务已重载，新版本已生效。"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:370
-msgid "Upgrade completed. Reload failed, restart SSR Plus manually."
-msgstr "升级完成，但重载失败，请手动重启 SSR Plus。"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:162
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:315
-=======
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:157
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:310
->>>>>>> theirs
 msgid "Upgrading..."
 msgstr "升级中..."
 
@@ -3361,7 +3225,7 @@ msgstr "一旦启用，它只能在本地进行访问。在使用“反向代理
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1461
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1471
 msgid "WireGuard"
-msgstr ""
+msgstr "WireGuard 数据包"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1541
 msgid "Wireguard allows only traffic from specific source IP."
@@ -3658,6 +3522,393 @@ msgstr "UDP 最大并发连接数"
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1922
 msgid "xudpProxyUDP443"
 msgstr "对被代理的 UDP/443 流量处理方式"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:716
+msgid "%d picked"
+msgstr "已选 %d 个"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:708
+msgid "+ Custom Group"
+msgstr "+ 自定义组"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:712
+msgid "Auto pick fastest"
+msgstr "自动选最快"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:718
+msgid "Cancel"
+msgstr "取消"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:56
+msgid "Client Rules"
+msgstr "客户端规则"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:709
+msgid "Custom Groups"
+msgstr "自定义节点组"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:723
+msgid "Delete this group"
+msgstr "删除这个组"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:715
+msgid "Filter nodes..."
+msgstr "筛选节点..."
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:710
+msgid "Group name"
+msgstr "组名"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:713
+msgid "Keywords, comma separated"
+msgstr "关键字，逗号分隔"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:711
+msgid "Manual select"
+msgstr "手动选择"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:722
+msgid "Need a group name and at least one node."
+msgstr "需要填写组名，并至少选择一个节点。"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:714
+msgid "Nodes are matched by keyword, so the group survives subscription updates. Pick nodes below, or type keywords directly."
+msgstr "按关键字匹配节点，订阅更新后依然有效。可以在下面勾选节点，也可以直接填关键字。"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:721
+msgid "Save failed."
+msgstr "保存失败。"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:720
+msgid "Saved. Mihomo reloaded without restarting."
+msgstr "已保存，Mihomo 热重载完成，无需重启。"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:719
+msgid "Saving and reloading..."
+msgstr "正在保存并重载..."
+
+#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:601
+msgid "URL-Test Address"
+msgstr "URL-Test 测速地址"
+
+#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:607
+msgid "Leave empty to reuse the URL Test Address above."
+msgstr "留空则复用上方的「URL 测试地址」。"
+
+#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:609
+msgid "URL-Test Interval"
+msgstr "URL-Test 测速间隔"
+
+#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:612
+msgid "Seconds between two health checks (minimum 30)."
+msgstr "两次测速之间的间隔秒数（最小 30）。"
+
+#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:616
+msgid "URL-Test Tolerance"
+msgstr "URL-Test 切换容差"
+
+#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:619
+msgid "Switch only when a node is faster by more than this value (milliseconds)."
+msgstr "仅当某节点快出该值（毫秒）以上时才切换，避免频繁抖动。"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:6
+msgid ""
+"The online upgrade downloads the latest luci-app-ssr-plus package from the "
+"xiaodandaodao/luci-app-ssr-plus GitHub releases and installs the matching IPK "
+"or APK package for this system."
+msgstr ""
+"在线更新会从 xiaodandaodao/luci-app-ssr-plus 发布页下载最新 luci-app-ssr-plus，"
+"并根据当前系统安装匹配的 IPK 或 APK 包。"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:352
+msgid "Upgrade completed. Reloading the page to apply the new interface."
+msgstr "升级完成，正在刷新页面以加载新界面。"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:358
+msgid "Upgrade completed. Restart SSR Plus to apply the new version."
+msgstr "升级完成，请重启 SSR Plus 以应用新版本。"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:363
+msgid "Upgrade completed. Reloading service to apply the new version."
+msgstr "升级完成，正在重载服务以应用新版本。"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:368
+msgid "Service reloaded. The new version is now in use."
+msgstr "服务已重载，新版本已生效。"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:370
+msgid "Upgrade completed. Reload failed, restart SSR Plus manually."
+msgstr "升级完成，但重载失败，请手动重启 SSR Plus。"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
+msgid "Auto Selected:"
+msgstr "自动选择："
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
+msgid "Current:"
+msgstr "当前："
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
+msgid "Effective Node:"
+msgstr "实际出口："
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
+msgid "Delay"
+msgstr "延迟"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
+msgid "Interval"
+msgstr "间隔"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
+msgid "Speed Test"
+msgstr "测速"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
+msgid "Test All Groups"
+msgstr "全部测速"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
+msgid "Testing delay..."
+msgstr "正在测速…"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
+msgid "Delay test failed."
+msgstr "测速失败。"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "No groups match the filter."
+msgstr "没有匹配的策略组。"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Filter groups..."
+msgstr "筛选策略组…"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Proxy Groups"
+msgstr "策略组"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Nodes"
+msgstr "节点"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Show all %d nodes"
+msgstr "展开全部 %d 个节点"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Show less"
+msgstr "收起"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Expand"
+msgstr "展开"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Collapse"
+msgstr "收起"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Switch to this node"
+msgstr "切换到该节点"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Fastest:"
+msgstr "最快："
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Selector"
+msgstr "选择器"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Direct"
+msgstr "直连"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Reject"
+msgstr "拒绝"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Proxy"
+msgstr "代理"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Domestic"
+msgstr "国内"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "GlobalTV"
+msgstr "国际流媒体"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "AsianTV"
+msgstr "亚洲流媒体"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Others"
+msgstr "其他"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "GLOBAL"
+msgstr "全局"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "url-test"
+msgstr "自动测速"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "fallback"
+msgstr "故障转移"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "load-balance"
+msgstr "负载均衡"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "relay"
+msgstr "中继"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Compatible"
+msgstr "兼容"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
+msgid "Pass"
+msgstr "放行"
+
+#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:591
+msgid "Clash Auto Selecting"
+msgstr "Clash 自动切换"
+
+#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:593
+msgid ""
+"Subscription configs are almost all manual selectors: the node you"
+" picked stays selected even after it goes down. Turning this on ad"
+"ds one auto group to every selector — same members, but Mihomo kee"
+"ps picking whichever is fastest. Keep selecting individual nodes f"
+"reely; choose the auto group in the panel to hand control back to "
+"Mihomo."
+msgstr ""
+"订阅里的策略组几乎全是手动选择器：选中的那个节点即使断了、慢了，Mihomo 也不会替你换一个。开启后为每个选择器生成一"
+"个成员相同的自动组，由 Mihomo 持续挑选最快的那个；你仍然可以手选任意节点，想交给 Mihomo 就在面板里选那个"
+"自动组。"
+
+#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:595
+msgid "Apply After Start"
+msgstr "启动后自动应用"
+
+#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:597
+msgid ""
+"Automatically point every selector at its auto group each time the"
+" service starts. Turn it off to switch manually in the Proxy Group"
+" panel."
+msgstr "每次启动服务时把所有选择器指向各自的自动组。关掉的话就只能在策略组面板里手动切换。"
+
+msgid "Idle session check interval (seconds)"
+msgstr "空闲会话检查间隔（秒）"
+
+msgid "Idle session timeout (seconds)"
+msgstr "空闲会话超时（秒）"
+
+msgid "Minimum idle sessions"
+msgstr "最小空闲会话数"
+
+msgid "Proxy IPv6 traffic using the selected running mode (requires nftables). Allow AAAA replies while enabled and restore the DNS filter when stopped."
+msgstr "按照所选运行模式代理 IPv6 流量（需要 nftables）。启用时允许 AAAA 解析，停止后恢复原有 DNS 过滤设置。"
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm
+msgid "Custom Domain Rules"
+msgstr "自定义分流规则"
+
+msgid "One Clash rule per line, injected before every rule from the subscription. Format: TYPE,ARGUMENT,POLICY — the policy must be an existing proxy group (or DIRECT / REJECT)."
+msgstr "一行一条 Clash 规则，插在订阅全部规则的最前面。格式：规则类型,参数,目标 —— 目标必须是已存在的代理组（或 DIRECT / REJECT）。"
+
+msgid "Example"
+msgstr "例如"
+
+msgid "Available targets"
+msgstr "可用目标组"
+
+msgid "Insert PikPak Template"
+msgstr "插入 PikPak 模板"
+
+msgid "The PikPak template is already present."
+msgstr "规则里已经有 PikPak 模板了"
+
+msgid "Template inserted. Click Save to apply."
+msgstr "模板已插入，点「保存」生效"
+
+msgid "Custom domain rules saved."
+msgstr "自定义分流规则已保存"
+
+msgid "Failed to save custom domain rules."
+msgstr "自定义分流规则保存失败"
+
+msgid "applied"
+msgstr "生效"
+
+msgid "skipped"
+msgstr "跳过"
+
+msgid "Naive HTTP/3 (QUIC)"
+msgstr "Naive HTTP/3（QUIC）"
+
+msgid "Naive UDP over TCP (server support required)"
+msgstr "Naive UDP over TCP（需要服务端支持）"
+
+msgid "Naive trusted CA certificate file"
+msgstr "Naive 信任的 CA 证书文件"
+
+msgid "Naive ECH config list (base64)"
+msgstr "Naive ECH 配置列表（Base64）"
+
+msgid "Service split routing"
+msgstr "按服务分流"
+
+msgid "like NeoHomeProxy"
+msgstr "仿 NeoHomeProxy"
+
+msgid "Pick an outbound for each service. One GEOSITE rule per service is generated into the box below; leave untouched to skip."
+msgstr "为每个服务选择出口。每个服务会生成一条 GEOSITE 规则写入下方文本框；不选择则跳过。"
+
+msgid "Generate service rules"
+msgstr "生成服务分流规则"
+
+msgid "Auto-pick fastest group"
+msgstr "自动选用最优组"
+
+msgid "AI Services (Non-Mainland China)"
+msgstr "AI 服务（非中国大陆）"
+
+msgid "Do not route"
+msgstr "不配置"
+
+msgid "No policy available. Apply a Clash node first."
+msgstr "没有可用策略组，请先应用一个 Clash 节点。"
+
+msgid "No service selected."
+msgstr "未选择任何服务。"
+
+msgid "Generated"
+msgstr "已生成"
+
+msgid "rules. Click Save to apply."
+msgstr "条规则，点「保存」生效。"
+
+msgid "All services set to"
+msgstr "所有服务已设为"
+
+msgid "No usable policy found."
+msgstr "未找到可用策略组。"
 
 #~ msgid "CHECK AND UPDATE"
 #~ msgstr "检查并更新"
@@ -4087,345 +4338,14 @@ msgstr "对被代理的 UDP/443 流量处理方式"
 #~ msgid "Reset Error"
 #~ msgstr "重置错误"
 
-#~ msgid "Selector"
-#~ msgstr "选择器"
-
 #~ msgid "DIRECT"
 #~ msgstr "直连"
 
 #~ msgid "REJECT"
 #~ msgstr "拒绝"
 
-#~ msgid "Proxy"
-#~ msgstr "代理"
-
-#~ msgid "Domestic"
-#~ msgstr "国内"
-
-#~ msgid "GlobalTV"
-#~ msgstr "国际流媒体"
-
-#~ msgid "AsianTV"
-#~ msgstr "亚洲流媒体"
-
-#~ msgid "Others"
-#~ msgstr "其他"
-
-#~ msgid "GLOBAL"
-#~ msgstr "全局"
-
 #~ msgid "Subscribe complete, refreshing page..."
 #~ msgstr "订阅完成，正在刷新页面..."
 
 #~ msgid "Include Mihomo (Clash Support)"
 #~ msgstr "包含 Mihomo（Clash 支持）"
-
-<<<<<<< ours
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
-msgid "Auto Selected:"
-msgstr "自动选择："
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
-msgid "Current:"
-msgstr "当前："
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
-msgid "Effective Node:"
-msgstr "实际出口："
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
-msgid "Delay"
-msgstr "延迟"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
-msgid "Test URL"
-msgstr "测速地址"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
-msgid "Interval"
-msgstr "间隔"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
-msgid "Speed Test"
-msgstr "测速"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
-msgid "Test All Groups"
-msgstr "全部测速"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
-msgid "Testing delay..."
-msgstr "正在测速…"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
-msgid "Delay test failed."
-msgstr "测速失败。"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "No groups match the filter."
-msgstr "没有匹配的策略组。"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Filter groups..."
-msgstr "筛选策略组…"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Proxy Groups"
-msgstr "策略组"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Nodes"
-msgstr "节点"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Show all %d nodes"
-msgstr "展开全部 %d 个节点"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Show less"
-msgstr "收起"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Expand"
-msgstr "展开"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Collapse"
-msgstr "收起"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Switch to this node"
-msgstr "切换到该节点"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Fastest:"
-msgstr "最快："
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Selector"
-msgstr "选择器"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Direct"
-msgstr "直连"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Reject"
-msgstr "拒绝"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Proxy"
-msgstr "代理"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Domestic"
-msgstr "国内"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "GlobalTV"
-msgstr "国际流媒体"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "AsianTV"
-msgstr "亚洲流媒体"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Others"
-msgstr "其他"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "GLOBAL"
-msgstr "全局"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "url-test"
-msgstr "自动测速"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "fallback"
-msgstr "故障转移"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "load-balance"
-msgstr "负载均衡"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "relay"
-msgstr "中继"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Compatible"
-msgstr "兼容"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:0
-msgid "Pass"
-msgstr "放行"
-
-# ---------------------------------------------------------------------------
-# 分组管理 / 自定义分组
-# ---------------------------------------------------------------------------
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:502
-msgid "Through proxy update list, Not Recommended"
-msgstr "通过路由器自身代理更新订阅"
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:591
-msgid "Clash Auto Selecting"
-msgstr "Clash 自动切换"
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:593
-msgid ""
-"Subscription configs are almost all manual selectors: the node you"
-" picked stays selected even after it goes down. Turning this on ad"
-"ds one auto group to every selector — same members, but Mihomo kee"
-"ps picking whichever is fastest. Keep selecting individual nodes f"
-"reely; choose the auto group in the panel to hand control back to "
-"Mihomo."
-msgstr ""
-"订阅里的策略组几乎全是手动选择器：选中的那个节点即使断了、慢了，Mihomo 也不会替你换一个。开启后为每个选择器生成一"
-"个成员相同的自动组，由 Mihomo 持续挑选最快的那个；你仍然可以手选任意节点，想交给 Mihomo 就在面板里选那个"
-"自动组。"
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:595
-msgid "Apply After Start"
-msgstr "启动后自动应用"
-
-#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:597
-msgid ""
-"Automatically point every selector at its auto group each time the"
-" service starts. Turn it off to switch manually in the Proxy Group"
-" panel."
-msgstr "每次启动服务时把所有选择器指向各自的自动组。关掉的话就只能在策略组面板里手动切换。"
-
-msgid "Idle session check interval (seconds)"
-msgstr "空闲会话检查间隔（秒）"
-=======
-#~ msgid "Idle session check interval (seconds)"
-#~ msgstr "空闲会话检查间隔（秒）"
->>>>>>> theirs
-
-#~ msgid "Idle session timeout (seconds)"
-#~ msgstr "空闲会话超时（秒）"
-
-#~ msgid "Minimum idle sessions"
-#~ msgstr "最小空闲会话数"
-
-#~ msgid "Naive HTTP/3 (QUIC)"
-#~ msgstr "Naive HTTP/3（QUIC）"
-
-#~ msgid "Naive UDP over TCP (server support required)"
-#~ msgstr "Naive UDP over TCP（需要服务端支持）"
-
-#~ msgid "Naive trusted CA certificate file"
-#~ msgstr "Naive 信任的 CA 证书文件"
-
-<<<<<<< ours
-msgid "China IPv6 Data"
-msgstr "国内 IPv6 地址库"
-
-#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm
-msgid "Custom Domain Rules"
-msgstr "自定义分流规则"
-
-msgid "One Clash rule per line, injected before every rule from the subscription. Format: TYPE,ARGUMENT,POLICY — the policy must be an existing proxy group (or DIRECT / REJECT)."
-msgstr "一行一条 Clash 规则，插在订阅全部规则的最前面。格式：规则类型,参数,目标 —— 目标必须是已存在的代理组（或 DIRECT / REJECT）。"
-
-msgid "Example"
-msgstr "例如"
-
-msgid "Available targets"
-msgstr "可用目标组"
-
-msgid "Insert PikPak Template"
-msgstr "插入 PikPak 模板"
-
-msgid "The PikPak template is already present."
-msgstr "规则里已经有 PikPak 模板了"
-
-msgid "Template inserted. Click Save to apply."
-msgstr "模板已插入，点「保存」生效"
-
-msgid "Custom domain rules saved."
-msgstr "自定义分流规则已保存"
-
-msgid "Failed to save custom domain rules."
-msgstr "自定义分流规则保存失败"
-
-msgid "applied"
-msgstr "生效"
-
-msgid "skipped"
-msgstr "跳过"
-msgid "Naive HTTP/3 (QUIC)"
-msgstr "Naive HTTP/3（QUIC）"
-
-msgid "Naive UDP over TCP (server support required)"
-msgstr "Naive UDP over TCP（需要服务端支持）"
-
-msgid "Naive trusted CA certificate file"
-msgstr "Naive 信任的 CA 证书文件"
-
-msgid "Naive ECH config list (base64)"
-msgstr "Naive ECH 配置列表（Base64）"
-
-msgid "Naive transport"
-msgstr "Naive 传输协议"
-
-msgid "Service split routing"
-msgstr "按服务分流"
-
-msgid "like NeoHomeProxy"
-msgstr "仿 NeoHomeProxy"
-
-msgid "Pick an outbound for each service. One GEOSITE rule per service is generated into the box below; leave untouched to skip."
-msgstr "为每个服务选择出口。每个服务会生成一条 GEOSITE 规则写入下方文本框；不选择则跳过。"
-
-msgid "Generate service rules"
-msgstr "生成服务分流规则"
-
-msgid "Auto-pick fastest group"
-msgstr "自动选用最优组"
-
-msgid "AI Services (Non-Mainland China)"
-msgstr "AI 服务（非中国大陆）"
-
-msgid "Do not route"
-msgstr "不配置"
-
-msgid "No policy available. Apply a Clash node first."
-msgstr "没有可用策略组，请先应用一个 Clash 节点。"
-
-msgid "No service selected."
-msgstr "未选择任何服务。"
-
-msgid "Generated"
-msgstr "已生成"
-
-msgid "rules. Click Save to apply."
-msgstr "条规则，点「保存」生效。"
-
-msgid "All services set to"
-msgstr "所有服务已设为"
-
-msgid "No usable policy found."
-msgstr "未找到可用策略组。"
-
-msgid "Enable UPnP/NAT-PMP"
-msgstr "启用 UPnP/NAT-PMP"
-
-msgid "Enable UPnP/NAT-PMP port mapping on your gateway to improve hole punching success."
-msgstr "在网关上启用 UPnP/NAT-PMP 端口映射以提升打洞成功率。"
-=======
-#~ msgid "Naive ECH config list (base64)"
-#~ msgstr "Naive ECH 配置列表（Base64）"
->>>>>>> theirs
