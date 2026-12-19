@@ -1,22 +1,22 @@
 diff --git a/Makefile b/Makefile
-index aba0a31..adc4d9c 100644
+index cfdb80d..b7e212f 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -2,7 +2,11 @@ include $(TOPDIR)/rules.mk
  
  PKG_NAME:=luci-app-ssr-plus
  PKG_VERSION:=198
--PKG_RELEASE:=6
+-PKG_RELEASE:=7
 +# PKG_RELEASE 编码规则：<上游 release><两位本方修订序>
-+#   上游 v198.6 的第 1 版 = 2006；同一基线上的下一次修订 = 2007。
++#   上游 v198.7 的第 1 版 = 2007；同一基线上的下一次修订 = 2008。
 +#   必须是纯数字且单调递增 —— apk 的 "-r" 后只接受整数（RE13 这类写法会被 mkpkg 拒绝），
 +#   数字编码同时保证 opkg/apk 都会把它判定为「比旧版新」的升级。
-+PKG_RELEASE:=2006
++PKG_RELEASE:=2007
  
  PKG_CONFIG_DEPENDS:= \
  	CONFIG_PACKAGE_$(PKG_NAME)_Iptables_Transparent_Proxy \
 diff --git a/luasrc/controller/shadowsocksr.lua b/luasrc/controller/shadowsocksr.lua
-index 10c191f..6d88a6a 100644
+index c5b2984..c952e3d 100644
 --- a/luasrc/controller/shadowsocksr.lua
 +++ b/luasrc/controller/shadowsocksr.lua
 @@ -17,6 +17,33 @@ local COMPONENT_HELPER = "/usr/share/shadowsocksr/update_components.sh"
@@ -4959,177 +4959,60 @@ index e92608f..2c7dcad 100644
  						</div>
  						<div class="component-select-item">
 diff --git a/po/templates/ssr-plus.pot b/po/templates/ssr-plus.pot
-index 6b889b7..825c1e3 100644
+index e50831a..bed6aeb 100644
 --- a/po/templates/ssr-plus.pot
 +++ b/po/templates/ssr-plus.pot
-@@ -8,6 +8,14 @@ msgid ""
- "fragmentation."
+@@ -3488,3 +3488,309 @@ msgstr ""
+ #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1922
+ msgid "xudpProxyUDP443"
  msgstr ""
- 
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:716
++
 +msgid "%d picked"
 +msgstr ""
 +
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:708
 +msgid "+ Custom Group"
 +msgstr ""
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/server.lua:103
- msgid "0"
- msgstr ""
-@@ -260,6 +268,10 @@ msgstr ""
- msgid "Auto Update Server subscription, GFW list and CHN route"
- msgstr ""
- 
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:712
 +msgid "Auto pick fastest"
 +msgstr ""
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:918
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1720
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1736
-@@ -335,6 +347,10 @@ msgstr ""
- msgid "Camouflage Type"
- msgstr ""
- 
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:718
 +msgid "Cancel"
 +msgstr ""
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/server-config.lua:229
- msgid "Certificate File Path"
- msgstr ""
-@@ -599,6 +615,10 @@ msgid ""
- "(tcp://8.8.8.8 or tls://dns.google:853)"
- msgstr ""
- 
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:709
++msgid "Client Rules"
++msgstr ""
++
 +msgid "Custom Groups"
 +msgstr ""
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:625
- msgid "Custom Plugin Path"
- msgstr ""
-@@ -725,6 +745,10 @@ msgstr ""
- msgid "Delete failed:"
- msgstr ""
- 
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:723
 +msgid "Delete this group"
 +msgstr ""
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/control.lua:112
- msgid "Deny Domain List"
- msgstr ""
-@@ -1047,6 +1071,10 @@ msgstr ""
- msgid "Filter Words splited by /"
- msgstr ""
- 
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:715
 +msgid "Filter nodes..."
 +msgstr ""
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1389
- msgid "FinalMask"
- msgstr ""
-@@ -1193,6 +1221,10 @@ msgstr ""
- msgid "Grant UCI access for luci-app-ssr-plus"
- msgstr ""
- 
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:710
 +msgid "Group name"
 +msgstr ""
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1224
- msgid "Gun"
- msgstr ""
-@@ -1440,6 +1472,10 @@ msgstr ""
- msgid "KcpTun Version"
- msgstr ""
- 
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:713
 +msgid "Keywords, comma separated"
 +msgstr ""
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/control.lua:32
- msgid "LAN Access Control"
- msgstr ""
-@@ -1577,6 +1613,10 @@ msgid ""
- "entries are included when updating all subscriptions."
- msgstr ""
- 
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:711
 +msgid "Manual select"
 +msgstr ""
 +
- #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:47
- #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:90
- msgid "Matching release asset not found"
-@@ -1697,6 +1737,10 @@ msgstr ""
- msgid "Nanjing Xinfeng 114DNS (114.114.114.114)"
- msgstr ""
- 
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:722
 +msgid "Need a group name and at least one node."
 +msgstr ""
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:920
- msgid "New Reno"
- msgstr ""
-@@ -1765,6 +1809,10 @@ msgid ""
- "the table."
- msgstr ""
- 
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:714
 +msgid "Nodes are matched by keyword, so the group survives subscription updates. Pick nodes below, or type keywords directly."
 +msgstr ""
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/advanced.lua:300
- msgid "Noise"
- msgstr ""
-@@ -2278,11 +2326,23 @@ msgstr ""
- msgid "Save current subscribe settings"
- msgstr ""
- 
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:721
 +msgid "Save failed."
 +msgstr ""
 +
- #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/subscribe_actions_footer.htm:112
- #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/subscribe_actions_footer.htm:135
- msgid "Save failed:"
- msgstr ""
- 
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:720
 +msgid "Saved. Mihomo reloaded without restarting."
 +msgstr ""
 +
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:719
 +msgid "Saving and reloading..."
-+msgstr ""
-+
- #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:763
- #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/subscribe_actions_footer.htm:81
- msgid "Saving..."
-@@ -2660,9 +2720,9 @@ msgstr ""
- 
- #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:6
- msgid ""
--"The online upgrade downloads the latest luci-app-ssr-plus package from fw876/"
--"helloworld releases and installs the matching IPK or APK package for this "
--"system."
-+"The online upgrade downloads the latest luci-app-ssr-plus package from the "
-+"xiaodandaodao/luci-app-ssr-plus GitHub releases and installs the matching IPK "
-+"or APK package for this system."
- msgstr ""
- 
- #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:10
-@@ -3369,6 +3429,207 @@ msgstr ""
- msgid "Minimum idle sessions"
- msgstr ""
- 
-+<<<<<<< ours
-+msgid "Client Rules"
 +msgstr ""
 +
 +msgid "URL-Test Address"
@@ -5148,6 +5031,12 @@ index 6b889b7..825c1e3 100644
 +msgstr ""
 +
 +msgid "Switch only when a node is faster by more than this value (milliseconds)."
++msgstr ""
++
++msgid ""
++"The online upgrade downloads the latest luci-app-ssr-plus package from the "
++"xiaodandaodao/luci-app-ssr-plus GitHub releases and installs the matching IPK "
++"or APK package for this system."
 +msgstr ""
 +
 +msgid "Upgrade completed. Reloading the page to apply the new interface."
@@ -5175,9 +5064,6 @@ index 6b889b7..825c1e3 100644
 +msgstr ""
 +
 +msgid "Delay"
-+msgstr ""
-+
-+msgid "Test URL"
 +msgstr ""
 +
 +msgid "Interval"
@@ -5273,28 +5159,34 @@ index 6b889b7..825c1e3 100644
 +msgid "Clash Auto Selecting"
 +msgstr ""
 +
-+msgid "Subscription configs are almost all manual selectors: the node you picked stays selected even after it goes down. Turning this on adds one auto group to every selector — same members, but Mihomo keeps picking whichever is fastest. Keep selecting individual nodes freely; choose the auto group in the panel to hand control back to Mihomo."
++msgid ""
++"Subscription configs are almost all manual selectors: the node you"
++" picked stays selected even after it goes down. Turning this on ad"
++"ds one auto group to every selector — same members, but Mihomo kee"
++"ps picking whichever is fastest. Keep selecting individual nodes f"
++"reely; choose the auto group in the panel to hand control back to "
++"Mihomo."
 +msgstr ""
 +
 +msgid "Apply After Start"
 +msgstr ""
 +
-+msgid "Automatically point every selector at its auto group each time the service starts. Turn it off to switch manually in the Proxy Group panel."
++msgid ""
++"Automatically point every selector at its auto group each time the"
++" service starts. Turn it off to switch manually in the Proxy Group"
++" panel."
 +msgstr ""
 +
-+msgid "IPv6 Traffic Proxy"
++msgid "Idle session check interval (seconds)"
++msgstr ""
++
++msgid "Idle session timeout (seconds)"
++msgstr ""
++
++msgid "Minimum idle sessions"
 +msgstr ""
 +
 +msgid "Proxy IPv6 traffic using the selected running mode (requires nftables). Allow AAAA replies while enabled and restore the DNS filter when stopped."
-+msgstr ""
-+
-+msgid "IPv6 proxy requires nftables."
-+msgstr ""
-+
-+msgid "China IPv6 list update URL"
-+msgstr ""
-+
-+msgid "China IPv6 Data"
 +msgstr ""
 +
 +msgid "Custom Domain Rules"
@@ -5328,23 +5220,74 @@ index 6b889b7..825c1e3 100644
 +msgstr ""
 +
 +msgid "skipped"
-+=======
- msgid "Naive HTTP/3 (QUIC)"
- msgstr ""
- 
-@@ -3382,4 +3643,5 @@ msgid "Naive ECH config list (base64)"
- msgstr ""
- 
- msgid "Naive transport"
-+>>>>>>> theirs
- msgstr ""
++msgstr ""
++
++msgid "Naive HTTP/3 (QUIC)"
++msgstr ""
++
++msgid "Naive UDP over TCP (server support required)"
++msgstr ""
++
++msgid "Naive trusted CA certificate file"
++msgstr ""
++
++msgid "Naive ECH config list (base64)"
++msgstr ""
++
++msgid "Service split routing"
++msgstr ""
++
++msgid "like NeoHomeProxy"
++msgstr ""
++
++msgid "Pick an outbound for each service. One GEOSITE rule per service is generated into the box below; leave untouched to skip."
++msgstr ""
++
++msgid "Generate service rules"
++msgstr ""
++
++msgid "Auto-pick fastest group"
++msgstr ""
++
++msgid "AI Services (Non-Mainland China)"
++msgstr ""
++
++msgid "Do not route"
++msgstr ""
++
++msgid "No policy available. Apply a Clash node first."
++msgstr ""
++
++msgid "No service selected."
++msgstr ""
++
++msgid "Generated"
++msgstr ""
++
++msgid "rules. Click Save to apply."
++msgstr ""
++
++msgid "All services set to"
++msgstr ""
++
++msgid "No usable policy found."
++msgstr ""
 diff --git a/po/zh_Hans/ssr-plus.po b/po/zh_Hans/ssr-plus.po
-index cdf9b5f..57855ad 100644
+index b026134..cb3614c 100644
 --- a/po/zh_Hans/ssr-plus.po
 +++ b/po/zh_Hans/ssr-plus.po
-@@ -10,6 +10,14 @@ msgstr ""
- "\"1-3\" 是 TCP 的流切片，应用于客户端第 1 至第 3 次写数据。\"tlshello\" 是 "
- "TLS 握手包切片。"
+@@ -3225,7 +3225,7 @@ msgstr "一旦启用，它只能在本地进行访问。在使用“反向代理
+ #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1461
+ #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1471
+ msgid "WireGuard"
+-msgstr ""
++msgstr "WireGuard 数据包"
+ 
+ #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1541
+ msgid "Wireguard allows only traffic from specific source IP."
+@@ -3523,6 +3523,393 @@ msgstr "UDP 最大并发连接数"
+ msgid "xudpProxyUDP443"
+ msgstr "对被代理的 UDP/443 流量处理方式"
  
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:716
 +msgid "%d picked"
@@ -5354,68 +5297,26 @@ index cdf9b5f..57855ad 100644
 +msgid "+ Custom Group"
 +msgstr "+ 自定义组"
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/server.lua:103
- msgid "0"
- msgstr ""
-@@ -264,6 +272,10 @@ msgstr "自动更新"
- msgid "Auto Update Server subscription, GFW list and CHN route"
- msgstr "自动更新服务器订阅、GFW 列表和中国大陆 IP 段"
- 
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:712
 +msgid "Auto pick fastest"
 +msgstr "自动选最快"
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:918
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1720
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1736
-@@ -339,6 +351,10 @@ msgstr "伪装域名"
- msgid "Camouflage Type"
- msgstr "伪装类型"
- 
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:718
 +msgid "Cancel"
 +msgstr "取消"
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/server-config.lua:229
- msgid "Certificate File Path"
- msgstr "证书文件路径"
-@@ -479,6 +495,10 @@ msgstr "客户端规则已导出为 CSV 文件。"
- msgid "Client rules imported from CSV file. Click Save to apply."
- msgstr "客户端规则已从 CSV 文件导入，请点击保存生效。"
- 
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:56
 +msgid "Client Rules"
 +msgstr "客户端规则"
 +
- #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:1110
- msgid "Client supports manual IP or IP/CIDR input."
- msgstr "客户端支持手动输入 IP 或 IP/CIDR。"
-@@ -604,6 +624,10 @@ msgid ""
- msgstr ""
- "格式为tcp://IP:Port或tls://域名:Port (tcp://8.8.8.8或tls://dns.google:853)"
- 
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:709
 +msgid "Custom Groups"
 +msgstr "自定义节点组"
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:625
- msgid "Custom Plugin Path"
- msgstr "自定义插件路径"
-@@ -734,6 +758,10 @@ msgstr "删除所有订阅节点"
- msgid "Delete failed:"
- msgstr "删除失败："
- 
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:723
 +msgid "Delete this group"
 +msgstr "删除这个组"
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/control.lua:112
- msgid "Deny Domain List"
- msgstr "禁止连接的域名"
-@@ -871,6 +899,66 @@ msgstr "启用 ML-DSA-65 (可选)"
- msgid "Enable Mihomo core"
- msgstr "启用 Mihomo 核心"
- 
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:715
 +msgid "Filter nodes..."
 +msgstr "筛选节点..."
@@ -5476,42 +5377,15 @@ index cdf9b5f..57855ad 100644
 +msgid "Switch only when a node is faster by more than this value (milliseconds)."
 +msgstr "仅当某节点快出该值（毫秒）以上时才切换，避免频繁抖动。"
 +
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1699
- msgid ""
- "Enable Multipath TCP, need to be enabled in both server and client "
-@@ -2680,12 +2768,12 @@ msgstr "心跳包发送间隔（单位：秒）"
- 
- #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:6
- msgid ""
--"The online upgrade downloads the latest luci-app-ssr-plus package from fw876/"
--"helloworld releases and installs the matching IPK or APK package for this "
--"system."
++#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:6
++msgid ""
 +"The online upgrade downloads the latest luci-app-ssr-plus package from the "
 +"xiaodandaodao/luci-app-ssr-plus GitHub releases and installs the matching IPK "
 +"or APK package for this system."
- msgstr ""
--"在线更新会从 fw876/helloworld 发布页下载最新 luci-app-ssr-plus，并根据当前系"
--"统安装匹配的 IPK 或 APK 包。"
++msgstr ""
 +"在线更新会从 xiaodandaodao/luci-app-ssr-plus 发布页下载最新 luci-app-ssr-plus，"
 +"并根据当前系统安装匹配的 IPK 或 APK 包。"
- 
- #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:10
- msgid ""
-@@ -2722,10 +2810,6 @@ msgstr "该部分目前无任何内容。"
- msgid "Through proxy update"
- msgstr "通过代理更新"
- 
--#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:502
--msgid "Through proxy update list, Not Recommended"
--msgstr "通过路由器自身代理更新订阅"
--
- #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/advanced_switch_compact.htm:106
- msgid "Timeout"
- msgstr "超时"
-@@ -2903,6 +2987,26 @@ msgstr "发现可升级版本"
- msgid "Upgrade completed"
- msgstr "升级完成"
- 
++
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:352
 +msgid "Upgrade completed. Reloading the page to apply the new interface."
 +msgstr "升级完成，正在刷新页面以加载新界面。"
@@ -5532,13 +5406,6 @@ index cdf9b5f..57855ad 100644
 +msgid "Upgrade completed. Reload failed, restart SSR Plus manually."
 +msgstr "升级完成，但重载失败，请手动重启 SSR Plus。"
 +
- #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:162
- #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:315
- msgid "Upgrading..."
-@@ -3851,6 +3955,192 @@ msgstr "对被代理的 UDP/443 流量处理方式"
- #~ msgid "Include Mihomo (Clash Support)"
- #~ msgstr "包含 Mihomo（Clash 支持）"
- 
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
 +msgid "Auto Selected:"
@@ -5558,11 +5425,6 @@ index cdf9b5f..57855ad 100644
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
 +msgid "Delay"
 +msgstr "延迟"
-+
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
-+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
-+msgid "Test URL"
-+msgstr "测速地址"
 +
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:0
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm:0
@@ -5689,14 +5551,6 @@ index cdf9b5f..57855ad 100644
 +msgid "Pass"
 +msgstr "放行"
 +
-+# ---------------------------------------------------------------------------
-+# 分组管理 / 自定义分组
-+# ---------------------------------------------------------------------------
-+
-+#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:502
-+msgid "Through proxy update list, Not Recommended"
-+msgstr "通过路由器自身代理更新订阅"
-+
 +#: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:591
 +msgid "Clash Auto Selecting"
 +msgstr "Clash 自动切换"
@@ -5725,13 +5579,18 @@ index cdf9b5f..57855ad 100644
 +" panel."
 +msgstr "每次启动服务时把所有选择器指向各自的自动组。关掉的话就只能在策略组面板里手动切换。"
 +
- msgid "Idle session check interval (seconds)"
- msgstr "空闲会话检查间隔（秒）"
- 
-@@ -3875,6 +4165,39 @@ msgstr "国内 IPv6 地址库更新地址"
- msgid "China IPv6 Data"
- msgstr "国内 IPv6 地址库"
- 
++msgid "Idle session check interval (seconds)"
++msgstr "空闲会话检查间隔（秒）"
++
++msgid "Idle session timeout (seconds)"
++msgstr "空闲会话超时（秒）"
++
++msgid "Minimum idle sessions"
++msgstr "最小空闲会话数"
++
++msgid "Proxy IPv6 traffic using the selected running mode (requires nftables). Allow AAAA replies while enabled and restore the DNS filter when stopped."
++msgstr "按照所选运行模式代理 IPv6 流量（需要 nftables）。启用时允许 AAAA 解析，停止后恢复原有 DNS 过滤设置。"
++
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm
 +msgid "Custom Domain Rules"
 +msgstr "自定义分流规则"
@@ -5765,13 +5624,19 @@ index cdf9b5f..57855ad 100644
 +
 +msgid "skipped"
 +msgstr "跳过"
- msgid "Naive HTTP/3 (QUIC)"
- msgstr "Naive HTTP/3（QUIC）"
- 
-@@ -3890,6 +4213,45 @@ msgstr "Naive ECH 配置列表（Base64）"
- msgid "Naive transport"
- msgstr "Naive 传输协议"
- 
++
++msgid "Naive HTTP/3 (QUIC)"
++msgstr "Naive HTTP/3（QUIC）"
++
++msgid "Naive UDP over TCP (server support required)"
++msgstr "Naive UDP over TCP（需要服务端支持）"
++
++msgid "Naive trusted CA certificate file"
++msgstr "Naive 信任的 CA 证书文件"
++
++msgid "Naive ECH config list (base64)"
++msgstr "Naive ECH 配置列表（Base64）"
++
 +msgid "Service split routing"
 +msgstr "按服务分流"
 +
@@ -5811,14 +5676,71 @@ index cdf9b5f..57855ad 100644
 +msgid "No usable policy found."
 +msgstr "未找到可用策略组。"
 +
- msgid "Enable UPnP/NAT-PMP"
- msgstr "启用 UPnP/NAT-PMP"
+ #~ msgid "CHECK AND UPDATE"
+ #~ msgstr "检查并更新"
  
+@@ -3951,56 +4338,14 @@ msgstr "对被代理的 UDP/443 流量处理方式"
+ #~ msgid "Reset Error"
+ #~ msgstr "重置错误"
+ 
+-#~ msgid "Selector"
+-#~ msgstr "选择器"
+-
+ #~ msgid "DIRECT"
+ #~ msgstr "直连"
+ 
+ #~ msgid "REJECT"
+ #~ msgstr "拒绝"
+ 
+-#~ msgid "Proxy"
+-#~ msgstr "代理"
+-
+-#~ msgid "Domestic"
+-#~ msgstr "国内"
+-
+-#~ msgid "GlobalTV"
+-#~ msgstr "国际流媒体"
+-
+-#~ msgid "AsianTV"
+-#~ msgstr "亚洲流媒体"
+-
+-#~ msgid "Others"
+-#~ msgstr "其他"
+-
+-#~ msgid "GLOBAL"
+-#~ msgstr "全局"
+-
+ #~ msgid "Subscribe complete, refreshing page..."
+ #~ msgstr "订阅完成，正在刷新页面..."
+ 
+ #~ msgid "Include Mihomo (Clash Support)"
+ #~ msgstr "包含 Mihomo（Clash 支持）"
+-
+-#~ msgid "Idle session check interval (seconds)"
+-#~ msgstr "空闲会话检查间隔（秒）"
+-
+-#~ msgid "Idle session timeout (seconds)"
+-#~ msgstr "空闲会话超时（秒）"
+-
+-#~ msgid "Minimum idle sessions"
+-#~ msgstr "最小空闲会话数"
+-
+-#~ msgid "Naive HTTP/3 (QUIC)"
+-#~ msgstr "Naive HTTP/3（QUIC）"
+-
+-#~ msgid "Naive UDP over TCP (server support required)"
+-#~ msgstr "Naive UDP over TCP（需要服务端支持）"
+-
+-#~ msgid "Naive trusted CA certificate file"
+-#~ msgstr "Naive 信任的 CA 证书文件"
+-
+-#~ msgid "Naive ECH config list (base64)"
+-#~ msgstr "Naive ECH 配置列表（Base64）"
 diff --git a/root/etc/init.d/shadowsocksr b/root/etc/init.d/shadowsocksr
-index 42ac4bd..23beb01 100755
+index 315c764..1faa400 100755
 --- a/root/etc/init.d/shadowsocksr
 +++ b/root/etc/init.d/shadowsocksr
-@@ -599,6 +599,7 @@ clash_cache() {
+@@ -601,6 +601,7 @@ clash_cache() {
  	[ "$(uci_get_by_name "$sid" type)" = "clash" ] || return 1
  	mkdir -p "$TMP_PATH" "$CLASH_CONFIG_DIR"
  	download_clash_config "$sid"
@@ -5826,7 +5748,7 @@ index 42ac4bd..23beb01 100755
  }
  
  filter_clash_yaml_proxies() {
-@@ -628,6 +629,63 @@ filter_clash_yaml_proxies() {
+@@ -630,6 +631,63 @@ filter_clash_yaml_proxies() {
  	rm -f "$names_file" "$removed_file"
  }
  
@@ -5890,7 +5812,7 @@ index 42ac4bd..23beb01 100755
  prepare_clash_runtime_config() {
  	local sid="$1"
  	local local_port="$2"
-@@ -641,6 +699,9 @@ prepare_clash_runtime_config() {
+@@ -643,6 +701,9 @@ prepare_clash_runtime_config() {
  	local merge_stats
  	local filled_groups
  	local stripped_script_rules
@@ -5900,7 +5822,7 @@ index 42ac4bd..23beb01 100755
  	local clash_secret
  	local dns_ipv4_only
  	local dns_mode
-@@ -656,6 +717,8 @@ prepare_clash_runtime_config() {
+@@ -658,6 +719,8 @@ prepare_clash_runtime_config() {
  	merge_stats=""
  	filled_groups=0
  	stripped_script_rules=0
@@ -5909,7 +5831,7 @@ index 42ac4bd..23beb01 100755
  	clash_secret="$(get_clash_api_secret "$sid")"
  	dns_ipv4_only="$(get_filter_aaaa)"
  	dns_mode="$(uci_get_by_type global pdnsd_enable 0)"
-@@ -677,6 +740,7 @@ prepare_clash_runtime_config() {
+@@ -679,6 +742,7 @@ prepare_clash_runtime_config() {
  		bind-address: "$(ipv6_enabled && echo '*' || echo '0.0.0.0')"
  		ipv6: $(ipv6_enabled && echo true || echo false)
  		routing-mark: $CLASH_OUTBOUND_MARK
@@ -5917,7 +5839,7 @@ index 42ac4bd..23beb01 100755
  		profile:
  		  store-selected: true
  		tun:
-@@ -715,12 +779,26 @@ prepare_clash_runtime_config() {
+@@ -717,12 +781,26 @@ prepare_clash_runtime_config() {
  	stripped_script_rules="$(printf '%s\n' "$merge_stats" | sed -n 's/.*stripped_script_rules=\([0-9][0-9]*\).*/\1/p' | tail -n1)"
  	[ -n "$filled_groups" ] || filled_groups=0
  	[ -n "$stripped_script_rules" ] || stripped_script_rules=0
@@ -5944,7 +5866,7 @@ index 42ac4bd..23beb01 100755
  
  	client_policy_stats="$(/usr/bin/lua "$CLASH_YAML_HELPER" append_client_policy_rules "$runtime_file" "$sid" 2>/dev/null)" || true
  	client_rules="$(printf '%s\n' "$client_policy_stats" | sed -n 's/.*client_rules=\([0-9][0-9]*\).*/\1/p' | tail -n1)"
-@@ -745,6 +823,71 @@ prepare_clash_runtime_config() {
+@@ -747,6 +825,71 @@ prepare_clash_runtime_config() {
  	link_mihomo_geodata "$workdir"
  }
  
@@ -6016,7 +5938,7 @@ index 42ac4bd..23beb01 100755
  resolve_global_clash_socks_port() {
  	local socks_enabled
  	local socks_server
-@@ -1021,9 +1164,12 @@ start_v2ray_with_mihomo() {
+@@ -1055,9 +1198,12 @@ start_v2ray_with_mihomo() {
  	workdir="$(get_v2ray_mihomo_workdir "$instance_key")"
  	protocol_name="$(uci_get_by_name "$sid" v2ray_protocol)"
  	[ -n "$protocol_name" ] || protocol_name="$(uci_get_by_name "$sid" type)"
@@ -6032,7 +5954,7 @@ index 42ac4bd..23beb01 100755
  }
  
  start_socks5_udp_with_ipt2socks() {
-@@ -1113,7 +1259,46 @@ ln_start_bin() {
+@@ -1147,7 +1293,46 @@ ln_start_bin() {
  		_exit 2
  	}
  	ulimit -n 1000000
@@ -6080,7 +6002,7 @@ index 42ac4bd..23beb01 100755
  }
  
  check_run_environment() {
-@@ -2501,8 +2686,13 @@ Start_Run() {
+@@ -2550,8 +2735,13 @@ Start_Run() {
  			return 1
  		}
  		clash_workdir="$(get_clash_workdir "$GLOBAL_SERVER")"

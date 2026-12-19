@@ -9,7 +9,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 ip netns add "$ns"
-. /usr/share/shadowsocksr/ipv6.sh
+. /usr/share/shadowsocksr/ipv6-nft.sh
 uci_get_by_type() { :; }
 uci_get_by_name() { :; }
 FWMARK=0x53535250

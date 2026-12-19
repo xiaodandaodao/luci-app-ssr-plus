@@ -1,12 +1,12 @@
 # luci-app-ssr-plus（衍生构建仓库）
 
-> 基于上游 [`fw876/helloworld`](https://github.com/fw876/helloworld) tag **v198.6** 的 `luci-app-ssr-plus`，
+> 基于上游 [`fw876/helloworld`](https://github.com/fw876/helloworld) tag **v198.7** 的 `luci-app-ssr-plus`，
 > 加上一批 Mihomo 策略组增强，并配了一套**自持的本地/CI 打包工具链**：写完代码推到 GitHub，
 > Actions 直接编出 `.ipk` / `.apk` 交付，不需要 OpenWrt SDK，也不用交叉编译。
 >
 > 来源与改动逐条列在 [ATTRIBUTION.md](./ATTRIBUTION.md)，许可证沿用上游 [GPL-3.0](./LICENSE)。
 
-## 功能（相对上游 v198.6 的增量）
+## 功能（相对上游 v198.7 的增量）
 
 - **自动切换（核心）**：订阅里的策略组几乎全是 `select` 手动选择器 —— 选中的节点断了也不会
   自己换。开启后为每个选择器生成一个成员相同的 `url-test` 自动组，由 Mihomo 持续挑选最快的
@@ -23,9 +23,11 @@
   Google / Cloudflare / GitHub / AI）选出口，一键生成 `GEOSITE` 规则写入规则框；带旧段落去重、
   自动选用最优组，无需另装 OpenClash / NeoHomeProxy。
 
-上游 v196.19 → v198.6 的改动（xray-core 升到 26.11.9、Mihomo 新增 Snell/TUIC/ShadowsocksR 支持、
+上游 v196.19 → v198.7 的改动（xray-core 升到 26.11.9、Mihomo 新增 Snell/TUIC/ShadowsocksR 支持、
 AnyTLS inbound、MASQUE（Xray）、默认核心改为 Xray、Clash YAML `xhttp-opts` 修复、
-Hysteria2 realm UPnP、Cronet NaiveProxy、多语言翻译、多个 bug 修复）已全部并入。
+Hysteria2 realm UPnP、Cronet NaiveProxy、多语言翻译、多个 bug 修复；v198.7 另带来 IPv6 ip6tables
+透明代理、Xray 新版 mux 位置调整与扁平化 vmess/vless 出站格式、并发重启与 chinaipset 竞态修复、
+Google 连通性检测改走 HTTPS generate_204 等）已全部并入。
 
 ## 安装
 
@@ -121,7 +123,8 @@ bash tools/sync-upstream.sh v196.20      # 同步到上游某个 tag
 | 上游 `v198.2` 的第 1 版 | `2001` |
 | 同一上游基线上的第 2 次修订 | `2002` |
 | 上游 `v198.5` 的第 1 版 | `2005` |
-| 上游 `v198.6` 的第 1 版（当前，自动同步） | `2006` |
+| 上游 `v198.6` 的第 1 版 | `2006` |
+| 上游 `v198.7` 的第 1 版（当前，自动同步） | `2007` |
 
 之所以必须是**纯数字**：apk 的版本号是 `<PKG_VERSION>-r<PKG_RELEASE>`，`-r` 后面只接受整数。
 `RE13` / `196R-r13` / `196-r13.1` 这类写法会被 `apk mkpkg` 直接拒绝（实测 `package version is invalid`），
