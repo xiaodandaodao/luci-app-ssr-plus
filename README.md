@@ -14,14 +14,17 @@
   每次启动后自动把选择器指向自动组）。
 - **策略组面板延迟可视化**：自动选择 / 当前选中 / 实际出口节点 + 成员延迟 chip
   （绿 <200ms、黄 <500ms、橙 <1s、红 ≥1s、灰 = 无数据）+ 单组/全部测速。
-- **统一 Clash 面板（左侧三页签）**：代理组 / 客户端规则 / 组件更新 合到一个弹窗里，
-  卡片流布局、跟随 LuCI 明暗主题；客户端规则保存后自动重载服务，组件升级完成后自动
+- **统一 Clash 面板（左侧五页签）**：代理组 / 客户端规则 / 分流规则 / 自定义分流规则 / 组件更新
+  合到一个弹窗里，卡片流布局、跟随 LuCI 明暗主题；客户端规则保存后自动重载服务，组件升级完成后自动
   reload（主程序升级则自动刷新页面）。
 - **排障增强**：Mihomo 的启动输出不再一律丢进 `/dev/null`。启动后回看进程是否存活，
   立刻退出时把真实原因逐行写进日志并返回失败，替代原来无条件的 `Mihomo Started!`。
-- **按服务分流配置器**：在「自定义分流规则」页签按服务（YouTube / TikTok / Telegram / X /
-  Google / Cloudflare / GitHub / AI）选出口，一键生成 `GEOSITE` 规则写入规则框；带旧段落去重、
-  自动选用最优组，无需另装 OpenClash / NeoHomeProxy。
+- **分流规则页签（仿 NeoHomeProxy）**：内置 YouTube / TikTok / Telegram / X / Google /
+  Cloudflare / GitHub / AI 服务 8 个 `GEOSITE` 预设，支持自定义规则（`GEOSITE` / `DOMAIN` /
+  `DOMAIN-SUFFIX` / `DOMAIN-KEYWORD` / `DOMAIN-REGEX` / `IP-CIDR`，一条可填多条匹配内容），
+  可拖动左侧手柄或 ↑↓ 按钮排序、勾选框单条启停、改出口策略；规则按列表顺序匹配，优先于「自定义分流规则」
+  里的手写规则和订阅规则。旧的「按服务分流配置器」生成的规则会在首次打开面板时自动迁移进来。
+ 无需另装 OpenClash / NeoHomeProxy。
 
 上游 v196.19 → v198.7 的改动（xray-core 升到 26.11.9、Mihomo 新增 Snell/TUIC/ShadowsocksR 支持、
 AnyTLS inbound、MASQUE（Xray）、默认核心改为 Xray、Clash YAML `xhttp-opts` 修复、
@@ -124,7 +127,8 @@ bash tools/sync-upstream.sh v196.20      # 同步到上游某个 tag
 | 同一上游基线上的第 2 次修订 | `2002` |
 | 上游 `v198.5` 的第 1 版 | `2005` |
 | 上游 `v198.6` 的第 1 版 | `2006` |
-| 上游 `v198.7` 的第 1 版（当前，自动同步） | `2007` |
+| 上游 `v198.7` 的第 1 版（自动同步） | `2007` |
+| 上游 `v198.7` 的第 2 版（当前，新增分流规则页签） | `2008` |
 
 之所以必须是**纯数字**：apk 的版本号是 `<PKG_VERSION>-r<PKG_RELEASE>`，`-r` 后面只接受整数。
 `RE13` / `196R-r13` / `196-r13.1` 这类写法会被 `apk mkpkg` 直接拒绝（实测 `package version is invalid`），

@@ -11,7 +11,7 @@
 | 上游仓库 | `https://github.com/fw876/helloworld` |
 | 基线 tag | **v198.7** |
 | 基线 commit | `54a582f`（luci-app-ssr-plus: bump version to v198.7） |
-| 包版本 | `luci-app-ssr-plus` `198-r2007`（上游 v198.7 为 `198-r7`）<br>版本号规则：`<上游 release><两位本方修订序>`；跨大版本时沿用现有前缀以保证单调递增，故上游 v198.7 的第 1 版为 `2007`（v198.2 的第 1/2 版为 `2001` / `2002`） |
+| 包版本 | `luci-app-ssr-plus` `198-r2008`（上游 v198.7 为 `198-r7`）<br>版本号规则：`<上游 release><两位本方修订序>`；跨大版本时沿用现有前缀以保证单调递增，故上游 v198.7 的第 1 版为 `2007`、第 2 版为 `2008`（v198.2 的第 1/2 版为 `2001` / `2002`） |
 | 许可证 | GPL-3.0（随仓库保留上游 `LICENSE` 原文，未改动） |
 
 上游 monorepo 里 `luci-app-ssr-plus/` 是一个子目录，本仓库把它**提升为仓库根**：
@@ -43,9 +43,9 @@
 冲突裁决：`Makefile` 的 `PKG_RELEASE` 取我们的（同步当时为 `1901`，现为 `1906`）；`po/zh_Hans/ssr-plus.po`
 两边的新增条目都保留（我们的 Clash 面板文案 + 上游 IPv6/AnyTLS 文案）。
 
-### ①–⑪ 本仓库的改动
+### ①–⑫ 本仓库的改动
 
-以下十批改动：
+以下十二批改动：
 
 ### ① 面板延迟可视化
 
@@ -85,7 +85,7 @@
 
 累计净减约 1200 行；`clash_groups_ui.htm` 从 1851 行降到约 1230 行。
 
-### ④ 统一 Clash 面板：左侧三页签（1403）
+### ④ 统一 Clash 面板：左侧三页签（1403；2008 起扩为五页签）
 
 原来「Mihomo 面板」弹窗只有策略组一块内容，客户端规则要从主页面另一个按钮进，组件更新则是
 LuCI 侧边栏的独立页面 —— 三处来回跳。现在合并成一个弹窗，左侧导航只保留三项：
@@ -235,7 +235,7 @@ DOMAIN-SUFFIX,pikpakdrive.com,HK
 > 路由器直连实测 10 秒以上无响应，必须走代理。其中 `pikpak.io` 随 r1905 发布，
 > `pikpak.site` 在 r1905 发出后几分钟才发现，随 r1906 补入。
 
-### ⑪ 按服务分流配置器（2002 引入，2005 随上游同步一并发布）
+### ⑪ 按服务分流配置器（2002 引入，2005 随上游同步一并发布；2008 起被 ⑫ 取代）
 
 在 ⑩ 的自定义规则输入框上方增加一组按服务选出口的下拉框，复用 Mihomo 运行时的策略组列表。
 选中服务后一键生成 `GEOSITE,<tag>,<策略组>` 规则写入输入框，保存即可生效；重复生成会先清掉
@@ -246,6 +246,24 @@ DOMAIN-SUFFIX,pikpakdrive.com,HK
 |---|---|
 | `luasrc/view/shadowsocksr/clash_main_panel.htm` | 新增 8 个服务的出口下拉、生成/自动选组按钮、明暗主题样式与 JS 逻辑（去重标记、策略组刷新后保留已选值） |
 | `po/zh_Hans/ssr-plus.po` | 新增 13 条中文文案；同时修掉此前因误留 git 冲突标记导致后续翻译整体丢失的问题 |
+
+> 2008：该配置器被 ⑫ 的「分流规则」页签整体取代；旧版写入 `custom_rules.conf` 的
+> `# --- neo service split ---` 标记段会在首次加载面板时自动迁移成结构化分流规则。
+
+### ⑫ 分流规则页签（2008 引入，仿 NeoHomeProxy 的分流规则）
+
+Mihomo 面板新增「分流规则」页签：内置 8 个服务预设（`GEOSITE` 标签与 NeoHomeProxy 的 app_rule 一一对应），
+支持自定义规则（`GEOSITE` / `DOMAIN` / `DOMAIN-SUFFIX` / `DOMAIN-KEYWORD` / `DOMAIN-REGEX` / `IP-CIDR`，
+一条规则可写多条匹配内容，IPv6 自动用 `IP-CIDR6` 并带 `no-resolve`）；每条规则可选出口策略、单条勾选启停，
+拖动左侧手柄或点 ↑/↓ 调整顺序。列表顺序即匹配顺序，优先于手写「自定义分流规则」与订阅自带规则。
+
+| 文件 | 改动 |
+|---|---|
+| `luasrc/view/shadowsocksr/clash_main_panel.htm` | 新增「分流规则」导航页签与面板（预设下拉、自定义规则编辑器、`⋮⋮` 拖动排序、↑↓ 排序、停用勾选、策略下拉、删除），移除旧的按服务分流配置器；两页签共享 `clash_custom_rules` 数据加载，未保存改动切换页签不丢；自定义规则在前端先做逗号/空白/GEOSITE/IP 前缀校验 |
+| `luasrc/controller/shadowsocksr.lua` | 新增 `split_rules.json`（结构化）/ `split_rules.conf`（编译后规则）读写与白名单规整（UTF-8 安全截断、禁用规则不落盘、IP 自动区分 v4/v6 + `no-resolve`）；新增 `clash_split_rules_save` 端点；`clash_custom_rules` GET 附带 `split_rules`；旧版 `neo service split` 标记段迁移；手写 `custom_rules.conf` 与分流规则互不影响，保存后统一走 `apply_clash_custom_rules` 重新生成并热重载 |
+| `root/usr/share/shadowsocksr/clash_yaml.lua` | `read_custom_rule_lines()` 改为先读 `split_rules.conf` 再读 `custom_rules.conf`，逐字去重后注入 `rules` 最前面 |
+| `po/zh_Hans/ssr-plus.po`、`po/templates/ssr-plus.pot` | 新增 32 条中文文案与模板条目 |
+| `tools/build_splitrules_harness.py`、`tools/split_rules_test.js`、`tools/split_rules_backend_test.py` | 离线交互预览 / jsdom 交互测试（49 项）/ Lua 5.1 后端测试（含迁移与注入，28 项） |
 
 ## 3. 本仓库新增的非上游文件
 

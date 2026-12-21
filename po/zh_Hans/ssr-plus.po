@@ -4349,3 +4349,102 @@ msgstr "未找到可用策略组。"
 
 #~ msgid "Include Mihomo (Clash Support)"
 #~ msgstr "包含 Mihomo（Clash 支持）"
+
+msgid "Split Rules"
+msgstr "分流规则"
+
+msgid "Split rules match from top to bottom and take precedence over manual custom rules and subscription rules."
+msgstr "分流规则按列表从上到下顺序匹配，优先于「自定义分流规则」里的手写规则和订阅自带规则。"
+
+msgid "Drag the left handle or use the arrow buttons to reorder; uncheck a rule to disable it."
+msgstr "拖动左侧手柄或点箭头调整顺序；取消勾选即停用该条规则。"
+
+msgid "Add preset"
+msgstr "添加内置服务"
+
+msgid "Add custom rule"
+msgstr "添加自定义规则"
+
+msgid "Custom rule"
+msgstr "自定义规则"
+
+msgid "Service name"
+msgstr "服务名称"
+
+msgid "e.g. PikPak"
+msgstr "例如 PikPak"
+
+msgid "Rule type"
+msgstr "规则类型"
+
+msgid "Domain suffix"
+msgstr "域名后缀"
+
+msgid "Full domain"
+msgstr "完整域名"
+
+msgid "Domain keyword"
+msgstr "域名关键字"
+
+msgid "Domain regex"
+msgstr "域名正则"
+
+msgid "GEOSITE tag"
+msgstr "GEOSITE 标签"
+
+msgid "IP CIDR (v4/v6)"
+msgstr "IP 段（IPv4/IPv6）"
+
+msgid "Outbound"
+msgstr "出口策略"
+
+msgid "Match values (one per line)"
+msgstr "匹配内容（每行一条）"
+
+msgid "No split rules yet. Add a preset service or a custom rule above."
+msgstr "还没有分流规则，可在上方添加内置服务或自定义规则。"
+
+msgid "One Clash rule per line, injected after the split rules and before every rule from the subscription. Format: TYPE,ARGUMENT,POLICY — the policy must be an existing proxy group (or DIRECT / REJECT)."
+msgstr "一行一条 Clash 规则，插在分流规则之后、订阅规则之前。格式：TYPE,ARGUMENT,POLICY——策略必须是已存在的代理组（或 DIRECT / REJECT）。"
+
+msgid "Unsaved changes. Click Save to apply."
+msgstr "有未保存的改动，点右上角「保存」生效。"
+
+msgid "No policy available"
+msgstr "无可用策略"
+
+msgid "not found"
+msgstr "不存在"
+
+msgid "All preset services are already in the list."
+msgstr "内置服务已全部添加。"
+
+msgid "This preset service is already in the list."
+msgstr "该内置服务已在列表中。"
+
+msgid "Edit custom rule"
+msgstr "编辑自定义规则"
+
+msgid "Enter at least one match value."
+msgstr "请至少填写一条匹配内容。"
+
+msgid "Preset"
+msgstr "内置"
+
+msgid "Split rules saved."
+msgstr "分流规则已保存。"
+
+msgid "Failed to save split rules."
+msgstr "分流规则保存失败。"
+
+msgid "Drag to reorder"
+msgstr "拖动排序"
+
+msgid "Match values cannot contain commas or whitespace."
+msgstr "匹配内容不能包含逗号或空白字符。"
+
+msgid "IP ranges must include a prefix length, e.g. 1.2.3.0/24."
+msgstr "IP 段需要带前缀长度，例如 1.2.3.0/24。"
+
+msgid "GEOSITE tags may only contain letters, digits, dot, dash, underscore and exclamation mark."
+msgstr "GEOSITE 标签只能包含字母、数字、点、短横线、下划线和感叹号。"

@@ -42,6 +42,7 @@ local current_sid = self.map:get(section, "global_server") or "nil"
 				<input type="button" id="ssr-clash-rules-export" class="btn cbi-button" value="<%:Export Client Rules%>" style="display:none" />
 				<input type="button" id="ssr-clash-rules-clear" class="btn cbi-button" value="<%:Clear All Rules%>" style="display:none" />
 				<input type="button" id="ssr-clash-rules-save" class="btn cbi-button cbi-button-apply" value="<%:Save%>" style="display:none" />
+				<input type="button" id="ssr-clash-split-rules-save" class="btn cbi-button cbi-button-apply" value="<%:Save%>" style="display:none" />
 				<input type="button" id="ssr-clash-domain-rules-save" class="btn cbi-button cbi-button-apply" value="<%:Save%>" style="display:none" />
 				<input type="button" id="ssr-clash-modal-close" class="btn cbi-button" value="<%:Close%>" />
 			</div>
@@ -55,6 +56,10 @@ local current_sid = self.map:get(section, "global_server") or "nil"
 				<button type="button" class="scui-nav-item" data-mode="rules">
 					<span class="scui-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="13" height="9" rx="2"/><path d="M18 8h3.5"/><path d="M2.5 17.5h13"/><path d="M18 15.5h3.5"/></svg></span>
 					<span class="scui-nav-text"><%:Client Rules%></span>
+				</button>
+				<button type="button" class="scui-nav-item" data-mode="splitrules">
+					<span class="scui-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9"/><circle cx="15" cy="7" r="2"/><path d="M4 17h4"/><circle cx="10" cy="17" r="2"/><path d="M12 17h8"/><path d="M19 7h1"/><path d="M4 12h16"/></svg></span>
+					<span class="scui-nav-text"><%:Split Rules%></span>
 				</button>
 				<button type="button" class="scui-nav-item" data-mode="domainrules">
 					<span class="scui-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h7"/><path d="m17 15 2 2 3.5-3.5"/></svg></span>
@@ -89,23 +94,59 @@ local current_sid = self.map:get(section, "global_server") or "nil"
 					</div>
 				</div>
 
+				<div class="scui-pane" id="ssr-clash-pane-splitrules" style="display:none">
+					<div class="ssr-split-rules">
+						<div class="ssr-split-note">
+							<div><%:Split rules match from top to bottom and take precedence over manual custom rules and subscription rules.%></div>
+							<div><%:Drag the left handle or use the arrow buttons to reorder; uncheck a rule to disable it.%></div>
+						</div>
+						<div class="ssr-split-toolbar">
+							<select id="ssr-split-add-service" class="ssr-split-input"></select>
+							<input type="button" id="ssr-split-add-preset" class="btn cbi-button" value="<%:Add preset%>" />
+							<input type="button" id="ssr-split-add-custom" class="btn cbi-button" value="<%:Add custom rule%>" />
+							<span id="ssr-split-hint" class="ssr-split-hint"></span>
+						</div>
+						<div id="ssr-split-editor" class="ssr-split-editor" style="display:none">
+							<div class="ssr-split-editor-title" id="ssr-split-editor-title"><%:Custom rule%></div>
+							<div class="ssr-split-editor-grid">
+								<label class="ssr-split-field"><span><%:Service name%></span>
+									<input type="text" id="ssr-split-edit-name" class="ssr-split-input" maxlength="60" placeholder="<%:e.g. PikPak%>" />
+								</label>
+								<label class="ssr-split-field"><span><%:Rule type%></span>
+									<select id="ssr-split-edit-type" class="ssr-split-input">
+										<option value="DOMAIN-SUFFIX"><%:Domain suffix%></option>
+										<option value="DOMAIN"><%:Full domain%></option>
+										<option value="DOMAIN-KEYWORD"><%:Domain keyword%></option>
+										<option value="DOMAIN-REGEX"><%:Domain regex%></option>
+										<option value="GEOSITE"><%:GEOSITE tag%></option>
+										<option value="IP-CIDR"><%:IP CIDR (v4/v6)%></option>
+									</select>
+								</label>
+								<label class="ssr-split-field"><span><%:Outbound%></span>
+									<select id="ssr-split-edit-policy" class="ssr-split-input"></select>
+								</label>
+							</div>
+							<label class="ssr-split-field"><span><%:Match values (one per line)%></span>
+								<textarea id="ssr-split-edit-values" class="ssr-split-input ssr-split-textarea" rows="4" spellcheck="false" placeholder="mypikpak.com"></textarea>
+							</label>
+							<div class="ssr-split-editor-actions">
+								<input type="button" id="ssr-split-edit-apply" class="btn cbi-button cbi-button-apply" value="<%:Apply%>" />
+								<input type="button" id="ssr-split-edit-cancel" class="btn cbi-button" value="<%:Cancel%>" />
+								<span id="ssr-split-edit-hint" class="ssr-split-hint"></span>
+							</div>
+						</div>
+						<div id="ssr-split-list" class="ssr-split-list"></div>
+						<div id="ssr-split-empty" class="ssr-split-empty" style="display:none"><%:No split rules yet. Add a preset service or a custom rule above.%></div>
+					</div>
+				</div>
+
 				<div class="scui-pane" id="ssr-clash-pane-domainrules" style="display:none">
 					<div class="ssr-domain-rules">
 						<div class="scui-rules-note">
-							<%:One Clash rule per line, injected before every rule from the subscription. Format: TYPE,ARGUMENT,POLICY — the policy must be an existing proxy group (or DIRECT / REJECT).%>
+							<%:One Clash rule per line, injected after the split rules and before every rule from the subscription. Format: TYPE,ARGUMENT,POLICY — the policy must be an existing proxy group (or DIRECT / REJECT).%>
 							<br />
 							<%:Example%>: <code>DOMAIN-SUFFIX,mypikpak.com,HK</code> &nbsp; <code>DOMAIN-KEYWORD,dl-a10b-,DIRECT</code>
 						</div>
-						<fieldset class="ssr-service-split" id="ssr-service-split">
-							<legend class="ssr-service-split-legend"><%:Service split routing%> <span class="ssr-service-split-tag"><%:like NeoHomeProxy%></span></legend>
-							<div class="scui-rules-note"><%:Pick an outbound for each service. One GEOSITE rule per service is generated into the box below; leave untouched to skip.%></div>
-							<div class="ssr-service-split-grid" id="ssr-service-split-grid"></div>
-							<div class="ssr-service-split-actions">
-								<input type="button" id="ssr-service-split-apply" class="btn cbi-button cbi-button-apply" value="<%:Generate service rules%>" />
-								<input type="button" id="ssr-service-split-default" class="btn cbi-button" value="<%:Auto-pick fastest group%>" />
-								<span class="ssr-service-split-hint" id="ssr-service-split-hint"></span>
-							</div>
-						</fieldset>
 						<textarea id="ssr-clash-domain-rules-input" spellcheck="false" rows="14" placeholder="DOMAIN-SUFFIX,example.com,HK&#10;DOMAIN-KEYWORD,ads-,REJECT"></textarea>
 						<div class="ssr-domain-rules-tools">
 							<input type="button" id="ssr-clash-domain-rules-template" class="btn cbi-button" value="<%:Insert PikPak Template%>" />
@@ -337,71 +378,185 @@ local current_sid = self.map:get(section, "global_server") or "nil"
 		word-break: break-all;
 	}
 
-	/* 服务分流配置器：仿 NeoHomeProxy 的按服务选出口 */
-	#ssr-clash-pane-domainrules .ssr-service-split {
-		margin: 0;
-		padding: 12px 14px 14px;
+	/* 分流规则页签：预设/自定义规则列表，拖动排序 + 单条启停（仿 NeoHomeProxy） */
+	#ssr-clash-pane-splitrules .ssr-split-rules { display: flex; flex-direction: column; gap: 10px; }
+	#ssr-clash-pane-splitrules .ssr-split-note {
+		padding: 10px 12px;
+		border-radius: 9px;
+		border: 1px solid var(--scui-accent-ring);
+		background: var(--scui-accent-soft);
+		color: var(--scui-muted);
+		font-size: 12.5px;
+		line-height: 1.65;
+	}
+	#ssr-clash-pane-splitrules .ssr-split-toolbar {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+	#ssr-clash-pane-splitrules .ssr-split-input {
+		height: 32px;
+		padding: 0 9px;
+		box-sizing: border-box;
+		border: 1px solid var(--scui-line-strong);
+		border-radius: 8px;
+		background: var(--scui-surface-2);
+		color: var(--scui-fg);
+		font-size: 12.5px;
+		outline: none;
+		transition: border-color .15s ease, box-shadow .15s ease;
+	}
+	#ssr-clash-pane-splitrules select.ssr-split-input,
+	#ssr-clash-pane-splitrules select.ssr-split-policy {
+		max-width: 220px;
+		min-width: 120px;
+	}
+	#ssr-clash-pane-splitrules .ssr-split-input:focus {
+		border-color: var(--scui-accent);
+		box-shadow: 0 0 0 3px var(--scui-accent-ring);
+	}
+	#ssr-clash-pane-splitrules option { background: var(--scui-surface); color: var(--scui-fg); }
+	#ssr-clash-pane-splitrules .ssr-split-hint { font-size: 12px; color: var(--scui-muted); }
+	#ssr-clash-pane-splitrules .ssr-split-editor {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding: 12px 14px;
 		border: 1px solid var(--scui-line);
 		border-radius: 10px;
 		background: var(--scui-surface);
 	}
-	#ssr-clash-pane-domainrules .ssr-service-split-legend {
-		padding: 0 6px;
+	#ssr-clash-pane-splitrules .ssr-split-editor-title { font-size: 13px; font-weight: 600; color: var(--scui-fg); }
+	#ssr-clash-pane-splitrules .ssr-split-editor-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+		gap: 8px 12px;
+	}
+	#ssr-clash-pane-splitrules .ssr-split-field {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+		font-size: 12px;
+		color: var(--scui-muted);
+	}
+	#ssr-clash-pane-splitrules .ssr-split-field .ssr-split-input { width: 100%; max-width: none; }
+	#ssr-clash-pane-splitrules textarea.ssr-split-textarea {
+		height: auto;
+		min-height: 86px;
+		padding: 8px 10px;
+		line-height: 1.65;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		resize: vertical;
+		caret-color: var(--scui-accent);
+	}
+	#ssr-clash-pane-splitrules .ssr-split-editor-actions {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+	#ssr-clash-pane-splitrules .ssr-split-list { display: flex; flex-direction: column; gap: 8px; }
+	#ssr-clash-pane-splitrules .ssr-split-row {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 10px 12px;
+		border: 1px solid var(--scui-line);
+		border-radius: 10px;
+		background: var(--scui-surface);
+		transition: border-color .15s ease, box-shadow .15s ease, opacity .15s ease;
+	}
+	#ssr-clash-pane-splitrules .ssr-split-row:hover { border-color: var(--scui-line-strong); }
+	#ssr-clash-pane-splitrules .ssr-split-row.is-disabled { opacity: 0.52; }
+	#ssr-clash-pane-splitrules .ssr-split-row.is-dragging { opacity: 0.4; }
+	#ssr-clash-pane-splitrules .ssr-split-row.is-drop-before { box-shadow: 0 -2px 0 0 var(--scui-accent); }
+	#ssr-clash-pane-splitrules .ssr-split-row.is-drop-after { box-shadow: 0 2px 0 0 var(--scui-accent); }
+	#ssr-clash-pane-splitrules .ssr-split-drag {
+		flex: 0 0 auto;
+		padding: 2px;
+		color: var(--scui-faint);
+		font-size: 14px;
+		letter-spacing: -1px;
+		cursor: grab;
+		user-select: none;
+	}
+	#ssr-clash-pane-splitrules .ssr-split-drag:active { cursor: grabbing; }
+	#ssr-clash-pane-splitrules .ssr-split-enable {
+		flex: 0 0 auto;
+		width: 16px;
+		height: 16px;
+		margin: 0;
+		accent-color: var(--scui-accent);
+		cursor: pointer;
+	}
+	#ssr-clash-pane-splitrules .ssr-split-body { flex: 1 1 160px; min-width: 0; }
+	#ssr-clash-pane-splitrules .ssr-split-name {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		flex-wrap: wrap;
 		font-size: 13px;
 		font-weight: 600;
 		color: var(--scui-fg);
 	}
-	#ssr-clash-pane-domainrules .ssr-service-split-tag {
-		margin-left: 6px;
-		padding: 1px 7px;
-		border-radius: 10px;
-		background: var(--scui-accent-ring);
+	#ssr-clash-pane-splitrules .ssr-split-badge {
+		padding: 1px 6px;
+		border-radius: 999px;
+		border: 1px solid var(--scui-accent-ring);
+		background: var(--scui-accent-soft);
 		color: var(--scui-accent);
-		font-size: 11px;
-		font-weight: 400;
+		font-size: 10.5px;
+		font-weight: 500;
 	}
-	#ssr-clash-pane-domainrules .ssr-service-split .scui-rules-note {
-		margin: 4px 0 10px;
+	#ssr-clash-pane-splitrules .ssr-split-badge.is-custom {
+		border-color: var(--scui-line);
+		background: var(--scui-surface-2);
+		color: var(--scui-muted);
 	}
-	#ssr-clash-pane-domainrules .ssr-service-split-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-		gap: 8px 14px;
-	}
-	#ssr-clash-pane-domainrules .ssr-service-split-row {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		min-width: 0;
-	}
-	#ssr-clash-pane-domainrules .ssr-service-split-label {
-		flex: 0 0 92px;
-		font-size: 12.5px;
-		color: var(--scui-fg);
+	#ssr-clash-pane-splitrules .ssr-split-desc {
+		margin-top: 2px;
+		color: var(--scui-muted);
+		font-size: 11.5px;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	#ssr-clash-pane-domainrules .ssr-service-split-select {
-		flex: 1 1 auto;
-		min-width: 0;
-		padding: 5px 8px;
-		border: 1px solid var(--scui-line-strong);
-		border-radius: 6px;
-		background: var(--scui-surface-2);
-		color: var(--scui-fg);
-		font-size: 12.5px;
-	}
-	#ssr-clash-pane-domainrules .ssr-service-split-actions {
-		display: flex;
+	#ssr-clash-pane-splitrules select.ssr-split-policy { flex: 0 0 auto; }
+	#ssr-clash-pane-splitrules .ssr-split-row-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+	#ssr-clash-pane-splitrules .ssr-split-icon-btn {
+		display: inline-flex;
 		align-items: center;
-		gap: 10px;
-		flex-wrap: wrap;
-		margin-top: 12px;
-	}
-	#ssr-clash-pane-domainrules .ssr-service-split-hint {
-		font-size: 12px;
+		justify-content: center;
+		min-width: 26px;
+		height: 26px;
+		padding: 0 6px;
+		border: 1px solid var(--scui-line);
+		border-radius: 7px;
+		background: var(--scui-surface-2);
 		color: var(--scui-muted);
+		font-size: 12px;
+		line-height: 1;
+		cursor: pointer;
+	}
+	#ssr-clash-pane-splitrules .ssr-split-icon-btn:hover { color: var(--scui-fg); border-color: var(--scui-line-strong); }
+	#ssr-clash-pane-splitrules .ssr-split-icon-btn:disabled { opacity: .35; cursor: default; }
+	#ssr-clash-pane-splitrules .ssr-split-icon-btn.is-danger:hover { color: #d9534f; border-color: rgba(217, 83, 79, .5); }
+	#ssr-clash-pane-splitrules .ssr-split-empty {
+		padding: 22px 0;
+		text-align: center;
+		color: var(--scui-faint);
+		font-size: 12.5px;
+		border: 1px dashed var(--scui-line-strong);
+		border-radius: 10px;
+	}
+	@media (max-width: 700px) {
+		#ssr-clash-pane-splitrules .ssr-split-row { flex-wrap: wrap; }
+		#ssr-clash-pane-splitrules .ssr-split-body { flex-basis: calc(100% - 84px); }
+		#ssr-clash-pane-splitrules select.ssr-split-policy { flex: 1 1 120px; max-width: none; }
+		#ssr-clash-pane-splitrules .ssr-split-row-actions { margin-left: auto; }
 	}
 
 	@media (max-width: 900px) {
@@ -538,10 +693,11 @@ if (typeof(window.ssrClashResetDefaults) !== "function") {
 		<% end -%>
 	};
 
-	// 四个页签：代理组 / 客户端规则 / 自定义规则 / 组件更新
+	// 五个页签：代理组 / 客户端规则 / 分流规则 / 自定义规则 / 组件更新
 	var PANES = {
 		groups: 'ssr-clash-pane-groups',
 		rules: 'ssr-clash-pane-rules',
+		splitrules: 'ssr-clash-pane-splitrules',
 		domainrules: 'ssr-clash-pane-domainrules',
 		components: 'ssr-clash-pane-components'
 	};
@@ -554,16 +710,21 @@ if (typeof(window.ssrClashResetDefaults) !== "function") {
 		'ssr-clash-rules-import'
 	];
 
+	var SPLIT_RULES_BUTTONS = [
+		'ssr-clash-split-rules-save'
+	];
+
 	var DOMAIN_RULES_BUTTONS = [
 		'ssr-clash-domain-rules-save'
 	];
 
-	var ALL_MODE_BUTTONS = RULES_BUTTONS.concat(DOMAIN_RULES_BUTTONS);
+	var ALL_MODE_BUTTONS = RULES_BUTTONS.concat(SPLIT_RULES_BUTTONS).concat(DOMAIN_RULES_BUTTONS);
 
 	// 每个页签在标题栏显示哪些按钮（代理组 / 组件更新各自带操作条）
 	var MODE_BUTTONS = {
 		groups: [],
 		rules: RULES_BUTTONS,
+		splitrules: SPLIT_RULES_BUTTONS,
 		domainrules: DOMAIN_RULES_BUTTONS,
 		components: []
 	};
@@ -672,6 +833,9 @@ if (typeof(window.ssrClashResetDefaults) !== "function") {
 		},
 		rules: function() {
 			openClientRulesPanel(currentPanelSid);
+		},
+		splitrules: function() {
+			openSplitRulesPanel(currentPanelSid);
 		},
 		domainrules: function() {
 			openDomainRulesPanel(currentPanelSid);
@@ -1028,7 +1192,7 @@ if (typeof(window.ssrClashResetDefaults) !== "function") {
 		return false;
 	}
 
-	// ------------------------------------------------------------ 自定义域名规则
+	// ------------------------------------------------------------ 自定义域名规则 / 分流规则
 
 	var domainRulesPolicies = [];
 
@@ -1098,10 +1262,10 @@ if (typeof(window.ssrClashResetDefaults) !== "function") {
 		return false;
 	}
 
-	// ------------------------------------------------------------ 服务分流配置器（仿 NeoHomeProxy）
-	// 每项：key + geosite 标签 + 显示名。GEOSITE 标签取自 v2ray-geosite / meta-rules-dat，
-	// 与 NeoHomeProxy 的 app_rule 内置服务一一对应。
-	var SERVICE_SPLIT_DEFS = [
+	// ------------------------------------------------------------ 分流规则管理器（仿 NeoHomeProxy）
+	// 内置 8 个 GEOSITE 服务预设 + 自定义规则；按列表顺序匹配，优先于手写规则与订阅规则。
+	// GEOSITE 标签取自 v2ray-geosite / meta-rules-dat，与 NeoHomeProxy 的 app_rule 内置服务对应。
+	var splitRulePresets = [
 		{ key: 'youtube',   geosite: 'youtube',         label: 'YouTube' },
 		{ key: 'tiktok',    geosite: 'tiktok',          label: 'TikTok' },
 		{ key: 'telegram',  geosite: 'telegram',        label: 'Telegram' },
@@ -1111,181 +1275,553 @@ if (typeof(window.ssrClashResetDefaults) !== "function") {
 		{ key: 'github',    geosite: 'github',          label: 'GitHub' },
 		{ key: 'ai_noncn',  geosite: 'category-ai-!cn', label: '<%:AI Services (Non-Mainland China)%>' }
 	];
-	var SERVICE_SPLIT_SKIP = '__skip__';
-	var SERVICE_SPLIT_MARK = '# --- neo service split ---';
+	var SPLIT_MATCH_TYPES = ['DOMAIN-SUFFIX', 'DOMAIN', 'DOMAIN-KEYWORD', 'DOMAIN-REGEX', 'GEOSITE', 'IP-CIDR'];
+	var SPLIT_PLACEHOLDERS = {
+		'DOMAIN-SUFFIX': 'mypikpak.com',
+		'DOMAIN': 'www.example.com',
+		'DOMAIN-KEYWORD': 'pikpak',
+		'DOMAIN-REGEX': '^ads?\\.example\\.com$',
+		'GEOSITE': 'category-ai-!cn',
+		'IP-CIDR': '1.2.3.0/24'
+	};
+	var splitRules = [];
+	var splitEditingRule = null;
+	var splitDragIndex = -1;
+	var splitRulesDirty = false;
 
-	function serviceSplitGrid() {
-		return $('ssr-service-split-grid');
+	function splitPresetByKey(key) {
+		for (var i = 0; i < splitRulePresets.length; i++) {
+			if (splitRulePresets[i].key === key) {
+				return splitRulePresets[i];
+			}
+		}
+		return null;
 	}
 
-	function setServiceSplitHint(text) {
-		var el = $('ssr-service-split-hint');
+	function splitRuleLabel(rule) {
+		if (rule.source === 'preset') {
+			var def = splitPresetByKey(rule.service);
+			if (def) {
+				return def.label;
+			}
+		}
+		return rule.name || '<%:Custom rule%>';
+	}
+
+	function normalizeSplitRule(raw) {
+		raw = raw || {};
+		var source = raw.source === 'preset' ? 'preset' : 'custom';
+		var values = [];
+		if (Array.isArray(raw.values)) {
+			values = raw.values.slice();
+		} else if (typeof raw.values === 'string') {
+			values = raw.values.split(/\r?\n/);
+		}
+		var cleaned = [];
+		for (var i = 0; i < values.length; i++) {
+			var text = String(values[i] === null || typeof values[i] === 'undefined' ? '' : values[i]).replace(/^\s+|\s+$/g, '');
+			if (text !== '') {
+				cleaned.push(text);
+			}
+		}
+		var enabled = raw.enabled === undefined ? true :
+			(raw.enabled === true || raw.enabled === 1 || raw.enabled === '1' || raw.enabled === 'true');
+		var rule = {
+			name: String(raw.name === null || typeof raw.name === 'undefined' ? '' : raw.name),
+			source: source,
+			match: String(raw.match || (source === 'preset' ? 'GEOSITE' : 'DOMAIN-SUFFIX')).toUpperCase(),
+			values: cleaned,
+			policy: String(raw.policy === null || typeof raw.policy === 'undefined' ? '' : raw.policy),
+			enabled: enabled
+		};
+		if (source === 'preset') {
+			rule.service = String(raw.service || '');
+			var def = splitPresetByKey(rule.service);
+			if (def) {
+				rule.name = def.label;
+				rule.match = 'GEOSITE';
+				rule.values = [def.geosite];
+			}
+		}
+		return rule;
+	}
+
+	function normalizeSplitRules(list) {
+		var out = [];
+		if (!Array.isArray(list)) {
+			return out;
+		}
+		for (var i = 0; i < list.length; i++) {
+			out.push(normalizeSplitRule(list[i]));
+		}
+		return out;
+	}
+
+	function setSplitHint(text) {
+		var el = $('ssr-split-hint');
 		if (el) {
 			el.textContent = text || '';
 		}
 	}
 
-	// 用运行时的策略列表重建每个服务的出口下拉。保留用户已选的值。
-	function renderServiceSplitSelects() {
-		var grid = serviceSplitGrid();
-		if (!grid) {
-			return;
-		}
-		var existing = {};
-		var old = grid.querySelectorAll('select');
-		var k;
-		for (k = 0; k < old.length; k++) {
-			existing[old[k].getAttribute('data-key')] = old[k].value;
-		}
-
-		grid.innerHTML = '';
-		var i, j, row, label, select, opt;
-		for (i = 0; i < SERVICE_SPLIT_DEFS.length; i++) {
-			var def = SERVICE_SPLIT_DEFS[i];
-
-			row = document.createElement('div');
-			row.className = 'ssr-service-split-row';
-
-			label = document.createElement('span');
-			label.className = 'ssr-service-split-label';
-			label.textContent = def.label;
-			label.title = def.label;
-
-			select = document.createElement('select');
-			select.className = 'ssr-service-split-select';
-			select.setAttribute('data-key', def.key);
-
-			opt = document.createElement('option');
-			opt.value = SERVICE_SPLIT_SKIP;
-			opt.textContent = '<%:Do not route%>';
-			select.appendChild(opt);
-
-			for (j = 0; j < domainRulesPolicies.length; j++) {
-				opt = document.createElement('option');
-				opt.value = domainRulesPolicies[j];
-				opt.textContent = domainRulesPolicies[j];
-				select.appendChild(opt);
-			}
-
-			if (typeof existing[def.key] !== 'undefined') {
-				select.value = existing[def.key];
-			} else {
-				select.value = SERVICE_SPLIT_SKIP;
-			}
-
-			row.appendChild(label);
-			row.appendChild(select);
-			grid.appendChild(row);
-		}
+	function markSplitDirty() {
+		splitRulesDirty = true;
+		setSplitHint('<%:Unsaved changes. Click Save to apply.%>');
 	}
 
-	// 去掉文本框里由本配置器生成的旧服务段落，避免重复叠加。
-	function stripOldServiceRules(text) {
-		var lines = text.split(/\r?\n/);
-		var out = [];
-		var skipping = false;
+	function splitDefaultPolicy() {
 		var i;
-		for (i = 0; i < lines.length; i++) {
-			if (lines[i].indexOf(SERVICE_SPLIT_MARK) >= 0) {
-				skipping = true;
-				continue;
-			}
-			if (skipping) {
-				if (lines[i].indexOf('# ==== end neo service split ====') >= 0) {
-					skipping = false;
-				}
-				continue;
-			}
-			out.push(lines[i]);
-		}
-		return out.join('\n').replace(/\s+$/, '');
-	}
-
-	function generateServiceRules() {
-		var box = domainRulesInput();
-		if (!box) {
-			return false;
-		}
-		var grid = serviceSplitGrid();
-		var selects = grid ? grid.querySelectorAll('select') : [];
-		if (!selects.length) {
-			setServiceSplitHint('<%:No policy available. Apply a Clash node first.%>');
-			return false;
-		}
-
-		var chosen = [];
-		var i, j, def, select;
-		for (i = 0; i < SERVICE_SPLIT_DEFS.length; i++) {
-			def = SERVICE_SPLIT_DEFS[i];
-			select = null;
-			for (j = 0; j < selects.length; j++) {
-				if (selects[j].getAttribute('data-key') === def.key) {
-					select = selects[j];
-					break;
-				}
-			}
-			if (select && select.value !== SERVICE_SPLIT_SKIP) {
-				chosen.push({ def: def, policy: select.value });
-			}
-		}
-
-		if (!chosen.length) {
-			setServiceSplitHint('<%:No service selected.%>');
-			return false;
-		}
-
-		var head = stripOldServiceRules(box.value);
-		var rules = [ SERVICE_SPLIT_MARK ];
-		for (i = 0; i < chosen.length; i++) {
-			rules.push('GEOSITE,' + chosen[i].def.geosite + ',' + chosen[i].policy);
-		}
-		rules.push('# ==== end neo service split ====');
-
-		box.value = head + (head === '' ? '' : '\n\n') + rules.join('\n') + '\n';
-		setServiceSplitHint('<%:Generated%> ' + chosen.length + ' <%:rules. Click Save to apply.%>');
-		return false;
-	}
-
-	// 为每个服务自动挑选第一个 urltest / 自动选择组，省去逐个手选。
-	function autoPickServiceGroups() {
-		var grid = serviceSplitGrid();
-		var selects = grid ? grid.querySelectorAll('select') : [];
-		if (!selects.length || !domainRulesPolicies.length) {
-			setServiceSplitHint('<%:No policy available. Apply a Clash node first.%>');
-			return false;
-		}
-
-		var auto = '';
-		var i;
-		// ♻️ 是本 fork 给 url-test 影子组的前缀，优先选它；否则退回任意非 DIRECT/REJECT 组。
 		for (i = 0; i < domainRulesPolicies.length; i++) {
 			if (domainRulesPolicies[i].indexOf('♻️') === 0) {
-				auto = domainRulesPolicies[i];
-				break;
+				return domainRulesPolicies[i];
 			}
 		}
-		if (!auto) {
-			for (i = 0; i < domainRulesPolicies.length; i++) {
-				var name = domainRulesPolicies[i];
-				if (name !== 'DIRECT' && name !== 'REJECT') {
-					auto = name;
-					break;
-				}
+		return pickDefaultPolicy();
+	}
+
+	function fillSplitPolicySelect(select, current) {
+		if (!select) {
+			return;
+		}
+		select.innerHTML = '';
+		var list = domainRulesPolicies.slice();
+		var missing = false;
+		if (current && list.indexOf(current) < 0) {
+			list.unshift(current);
+			missing = true;
+		}
+		if (!list.length) {
+			var empty = document.createElement('option');
+			empty.value = '';
+			empty.textContent = '<%:No policy available%>';
+			select.appendChild(empty);
+			return;
+		}
+		for (var i = 0; i < list.length; i++) {
+			var opt = document.createElement('option');
+			opt.value = list[i];
+			opt.textContent = list[i] + (missing && i === 0 ? ' (<%:not found%>)' : '');
+			select.appendChild(opt);
+		}
+		select.value = current || splitDefaultPolicy();
+	}
+
+	function splitEffectiveType(rule, value) {
+		if (rule.match === 'IP-CIDR' && String(value).indexOf(':') >= 0) {
+			return 'IP-CIDR6';
+		}
+		return rule.match;
+	}
+
+	function splitRulePreview(rule) {
+		var values = rule.values || [];
+		if (!values.length) {
+			return rule.match + ',';
+		}
+		var type = splitEffectiveType(rule, values[0]);
+		var text = type + ',' + values[0] + (type.indexOf('IP-CIDR') === 0 ? ',no-resolve' : '');
+		if (values.length > 1) {
+			text += ' (+' + (values.length - 1) + ')';
+		}
+		return text;
+	}
+
+	function splitRulePreviewFull(rule) {
+		var lines = [];
+		var values = rule.values || [];
+		for (var i = 0; i < values.length; i++) {
+			var type = splitEffectiveType(rule, values[i]);
+			lines.push(type + ',' + values[i] + ',' + rule.policy + (type.indexOf('IP-CIDR') === 0 ? ',no-resolve' : ''));
+		}
+		return lines.join('\n');
+	}
+
+	function renderSplitAddSelect() {
+		var select = $('ssr-split-add-service');
+		var btn = $('ssr-split-add-preset');
+		if (!select) {
+			return;
+		}
+		var used = {};
+		for (var i = 0; i < splitRules.length; i++) {
+			if (splitRules[i].source === 'preset') {
+				used[splitRules[i].service] = true;
 			}
 		}
-		if (!auto) {
-			setServiceSplitHint('<%:No usable policy found.%>');
+		var prev = select.value;
+		select.innerHTML = '';
+		var available = [];
+		for (var j = 0; j < splitRulePresets.length; j++) {
+			var def = splitRulePresets[j];
+			if (!used[def.key]) {
+				var opt = document.createElement('option');
+				opt.value = def.key;
+				opt.textContent = def.label;
+				select.appendChild(opt);
+				available.push(def.key);
+			}
+		}
+		if (!available.length) {
+			var none = document.createElement('option');
+			none.value = '';
+			none.textContent = '<%:All preset services are already in the list.%>';
+			select.appendChild(none);
+		} else if (available.indexOf(prev) >= 0) {
+			select.value = prev;
+		}
+		if (btn) {
+			btn.disabled = !available.length;
+		}
+	}
+
+	function clearSplitDropMarks() {
+		var rows = document.querySelectorAll('#ssr-split-list .ssr-split-row');
+		for (var i = 0; i < rows.length; i++) {
+			rows[i].classList.remove('is-drop-before');
+			rows[i].classList.remove('is-drop-after');
+		}
+	}
+
+	function moveSplitRule(from, to) {
+		if (from < 0 || from >= splitRules.length || to < 0 || to >= splitRules.length || from === to) {
+			return;
+		}
+		var item = splitRules.splice(from, 1)[0];
+		splitRules.splice(to, 0, item);
+		renderSplitRuleList();
+		markSplitDirty();
+	}
+
+	function addSplitPresetRule() {
+		var select = $('ssr-split-add-service');
+		var key = select ? select.value : '';
+		var def = splitPresetByKey(key);
+		if (!def) {
 			return false;
 		}
-
-		for (i = 0; i < selects.length; i++) {
-			selects[i].value = auto;
+		for (var i = 0; i < splitRules.length; i++) {
+			if (splitRules[i].source === 'preset' && splitRules[i].service === key) {
+				setSplitHint('<%:This preset service is already in the list.%>');
+				return false;
+			}
 		}
-		setServiceSplitHint('<%:All services set to%> ' + auto + '.');
+		splitRules.push({
+			name: def.label,
+			source: 'preset',
+			service: def.key,
+			match: 'GEOSITE',
+			values: [def.geosite],
+			policy: splitDefaultPolicy(),
+			enabled: true
+		});
+		renderSplitRuleList();
+		markSplitDirty();
 		return false;
 	}
 
-	function openDomainRulesPanel(sid) {
+	function closeSplitRuleEditor() {
+		splitEditingRule = null;
+		var editor = $('ssr-split-editor');
+		if (editor) {
+			editor.style.display = 'none';
+		}
+		var hint = $('ssr-split-edit-hint');
+		if (hint) {
+			hint.textContent = '';
+		}
+	}
+
+	function updateSplitEditorPlaceholder() {
+		var typeSel = $('ssr-split-edit-type');
+		var valuesBox = $('ssr-split-edit-values');
+		if (!typeSel || !valuesBox) {
+			return;
+		}
+		valuesBox.setAttribute('placeholder', SPLIT_PLACEHOLDERS[typeSel.value] || '');
+	}
+
+	function openSplitRuleEditor(rule) {
+		var editor = $('ssr-split-editor');
+		if (!editor) {
+			return;
+		}
+		splitEditingRule = rule || null;
+		var title = $('ssr-split-editor-title');
+		if (title) {
+			title.textContent = rule ? '<%:Edit custom rule%>' : '<%:Add custom rule%>';
+		}
+		var nameInput = $('ssr-split-edit-name');
+		var typeSel = $('ssr-split-edit-type');
+		var valuesBox = $('ssr-split-edit-values');
+		var policySel = $('ssr-split-edit-policy');
+		if (nameInput) {
+			nameInput.value = rule ? rule.name : '';
+		}
+		if (typeSel) {
+			var match = rule ? (rule.match === 'IP-CIDR6' ? 'IP-CIDR' : rule.match) : 'DOMAIN-SUFFIX';
+			typeSel.value = SPLIT_MATCH_TYPES.indexOf(match) >= 0 ? match : 'DOMAIN-SUFFIX';
+		}
+		updateSplitEditorPlaceholder();
+		if (valuesBox) {
+			valuesBox.value = rule ? rule.values.join('\n') : '';
+		}
+		if (policySel) {
+			fillSplitPolicySelect(policySel, rule ? rule.policy : splitDefaultPolicy());
+		}
+		var hint = $('ssr-split-edit-hint');
+		if (hint) {
+			hint.textContent = '';
+		}
+		editor.style.display = '';
+		if (nameInput) {
+			nameInput.focus();
+		}
+	}
+
+	function applySplitRuleEditor() {
+		var typeSel = $('ssr-split-edit-type');
+		var policySel = $('ssr-split-edit-policy');
+		var valuesBox = $('ssr-split-edit-values');
+		var nameInput = $('ssr-split-edit-name');
+		var hint = $('ssr-split-edit-hint');
+		var raw = valuesBox ? String(valuesBox.value || '') : '';
+		var values = [];
+		raw.split(/\r?\n/).forEach(function(line) {
+			var text = line.replace(/^\s+|\s+$/g, '');
+			if (text !== '') {
+				values.push(text);
+			}
+		});
+		if (!values.length) {
+			if (hint) {
+				hint.textContent = '<%:Enter at least one match value.%>';
+			}
+			if (valuesBox) {
+				valuesBox.focus();
+			}
+			return false;
+		}
+		var matchType = typeSel ? typeSel.value : 'DOMAIN-SUFFIX';
+		for (var vi = 0; vi < values.length; vi++) {
+			var item = values[vi];
+			if (item.indexOf(',') >= 0 || /\s/.test(item)) {
+				if (hint) {
+					hint.textContent = '<%:Match values cannot contain commas or whitespace.%>';
+				}
+				if (valuesBox) {
+					valuesBox.focus();
+				}
+				return false;
+			}
+			if (matchType === 'IP-CIDR' && (item.indexOf('/') < 0 || !/^[0-9a-fA-F:./]+$/.test(item))) {
+				if (hint) {
+					hint.textContent = '<%:IP ranges must include a prefix length, e.g. 1.2.3.0/24.%>';
+				}
+				if (valuesBox) {
+					valuesBox.focus();
+				}
+				return false;
+			}
+			if (matchType === 'GEOSITE' && !/^[A-Za-z0-9_.!-]+$/.test(item)) {
+				if (hint) {
+					hint.textContent = '<%:GEOSITE tags may only contain letters, digits, dot, dash, underscore and exclamation mark.%>';
+				}
+				if (valuesBox) {
+					valuesBox.focus();
+				}
+				return false;
+			}
+		}
+		var name = nameInput ? String(nameInput.value || '').replace(/^\s+|\s+$/g, '') : '';
+		if (!name) {
+			name = '<%:Custom rule%>';
+		}
+		var policy = policySel ? policySel.value : '';
+		if (!policy) {
+			policy = splitDefaultPolicy();
+		}
+		if (splitEditingRule) {
+			splitEditingRule.name = name;
+			splitEditingRule.match = matchType;
+			splitEditingRule.values = values;
+			splitEditingRule.policy = policy;
+		} else {
+			splitRules.push({
+				name: name,
+				source: 'custom',
+				match: matchType,
+				values: values,
+				policy: policy,
+				enabled: true
+			});
+		}
+		closeSplitRuleEditor();
+		renderSplitRuleList();
+		markSplitDirty();
+		return false;
+	}
+
+	function splitRowButton(text, title, extraClass, disabled, handler) {
+		var btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'ssr-split-icon-btn' + (extraClass ? ' ' + extraClass : '');
+		btn.textContent = text;
+		btn.setAttribute('title', title);
+		btn.setAttribute('aria-label', title);
+		btn.disabled = !!disabled;
+		btn.addEventListener('click', handler);
+		return btn;
+	}
+
+	function renderSplitRuleList() {
+		var list = $('ssr-split-list');
+		var empty = $('ssr-split-empty');
+		if (!list) {
+			return;
+		}
+		list.innerHTML = '';
+		splitRules.forEach(function(rule, idx) {
+			var row = document.createElement('div');
+			row.className = 'ssr-split-row' + (rule.enabled ? '' : ' is-disabled');
+			row.setAttribute('data-idx', String(idx));
+			row.setAttribute('data-source', rule.source);
+
+			var handle = document.createElement('span');
+			handle.className = 'ssr-split-drag';
+			handle.textContent = '⋮⋮';
+			handle.setAttribute('title', '<%:Drag to reorder%>');
+			handle.setAttribute('aria-label', '<%:Drag to reorder%>');
+			handle.setAttribute('draggable', 'true');
+			handle.addEventListener('dragstart', function(ev) {
+				splitDragIndex = idx;
+				if (ev.dataTransfer) {
+					ev.dataTransfer.effectAllowed = 'move';
+					try {
+						ev.dataTransfer.setData('text/plain', String(idx));
+					} catch (e) {}
+				}
+				row.classList.add('is-dragging');
+			});
+			handle.addEventListener('dragend', function() {
+				splitDragIndex = -1;
+				row.classList.remove('is-dragging');
+				clearSplitDropMarks();
+			});
+
+			row.addEventListener('dragover', function(ev) {
+				if (splitDragIndex < 0) {
+					return;
+				}
+				ev.preventDefault();
+				if (ev.dataTransfer) {
+					ev.dataTransfer.dropEffect = 'move';
+				}
+				var rect = row.getBoundingClientRect();
+				var after = ev.clientY > rect.top + rect.height / 2;
+				clearSplitDropMarks();
+				row.classList.add(after ? 'is-drop-after' : 'is-drop-before');
+			});
+			row.addEventListener('drop', function(ev) {
+				if (splitDragIndex < 0) {
+					return;
+				}
+				ev.preventDefault();
+				var rect = row.getBoundingClientRect();
+				var after = ev.clientY > rect.top + rect.height / 2;
+				var from = splitDragIndex;
+				var to = idx + (after ? 1 : 0);
+				if (from < to) {
+					to -= 1;
+				}
+				splitDragIndex = -1;
+				clearSplitDropMarks();
+				if (from !== to && to >= 0 && to < splitRules.length) {
+					moveSplitRule(from, to);
+				}
+			});
+
+			var enable = document.createElement('input');
+			enable.type = 'checkbox';
+			enable.className = 'ssr-split-enable';
+			enable.checked = !!rule.enabled;
+			enable.setAttribute('aria-label', '<%:Enable%>');
+			enable.addEventListener('change', function() {
+				rule.enabled = enable.checked;
+				row.classList.toggle('is-disabled', !rule.enabled);
+				markSplitDirty();
+			});
+
+			var body = document.createElement('div');
+			body.className = 'ssr-split-body';
+			var name = document.createElement('div');
+			name.className = 'ssr-split-name';
+			var nameText = document.createElement('span');
+			nameText.className = 'ssr-split-name-text';
+			nameText.textContent = splitRuleLabel(rule);
+			var badge = document.createElement('span');
+			badge.className = 'ssr-split-badge' + (rule.source === 'custom' ? ' is-custom' : '');
+			badge.textContent = rule.source === 'preset' ? '<%:Preset%>' : '<%:Custom%>';
+			name.appendChild(nameText);
+			name.appendChild(badge);
+			var desc = document.createElement('div');
+			desc.className = 'ssr-split-desc';
+			desc.textContent = splitRulePreview(rule);
+			desc.setAttribute('title', splitRulePreviewFull(rule));
+			body.appendChild(name);
+			body.appendChild(desc);
+
+			var policy = document.createElement('select');
+			policy.className = 'ssr-split-policy ssr-split-input';
+			fillSplitPolicySelect(policy, rule.policy);
+			policy.addEventListener('change', function() {
+				rule.policy = policy.value;
+				desc.textContent = splitRulePreview(rule);
+				desc.setAttribute('title', splitRulePreviewFull(rule));
+				markSplitDirty();
+			});
+
+			var actions = document.createElement('div');
+			actions.className = 'ssr-split-row-actions';
+			actions.appendChild(splitRowButton('↑', '<%:Move up%>', '', idx === 0, function() {
+				var at = splitRules.indexOf(rule);
+				moveSplitRule(at, at - 1);
+			}));
+			actions.appendChild(splitRowButton('↓', '<%:Move down%>', '', idx === splitRules.length - 1, function() {
+				var at = splitRules.indexOf(rule);
+				moveSplitRule(at, at + 1);
+			}));
+			if (rule.source === 'custom') {
+				actions.appendChild(splitRowButton('<%:Edit%>', '<%:Edit custom rule%>', '', false, function() {
+					openSplitRuleEditor(rule);
+				}));
+			}
+			actions.appendChild(splitRowButton('<%:Delete%>', '<%:Delete%>', 'is-danger', false, function() {
+				if (splitEditingRule === rule) {
+					closeSplitRuleEditor();
+				}
+				var at = splitRules.indexOf(rule);
+				if (at >= 0) {
+					splitRules.splice(at, 1);
+					renderSplitRuleList();
+					markSplitDirty();
+				}
+			}));
+
+			row.appendChild(handle);
+			row.appendChild(enable);
+			row.appendChild(body);
+			row.appendChild(policy);
+			row.appendChild(actions);
+			list.appendChild(row);
+		});
+
+		if (empty) {
+			empty.style.display = splitRules.length ? 'none' : '';
+		}
+		renderSplitAddSelect();
+	}
+
+	function loadCustomRulesData(sid) {
 		currentEditorSid = sid;
 		setPanelStatus('<%:Loading...%>', 'busy');
 
@@ -1293,18 +1829,29 @@ if (typeof(window.ssrClashResetDefaults) !== "function") {
 			sid: sid
 		}, function(x, result) {
 			if (!result || !result.active) {
-				setPanelStatus('<%:This Clash total node is not active. Apply this node first.%>', 'warn');
+				domainRulesPolicies = [];
+				splitRules = [];
+				splitRulesDirty = false;
+				closeSplitRuleEditor();
+				renderSplitRuleList();
 				setDomainRulesHint('');
+				setSplitHint('');
+				setPanelStatus('<%:This Clash total node is not active. Apply this node first.%>', 'warn');
 				return;
 			}
 
 			domainRulesPolicies = normalizeList(result.policies);
-			renderServiceSplitSelects();
+			if (!splitRulesDirty) {
+				splitRules = normalizeSplitRules(result.split_rules);
+				closeSplitRuleEditor();
+				setSplitHint('');
+			}
+			renderSplitRuleList();
+
 			var box = domainRulesInput();
 			if (box) {
 				box.value = result.rules || '';
 			}
-
 			if (domainRulesPolicies.length === 0) {
 				setDomainRulesHint('');
 			} else {
@@ -1313,6 +1860,47 @@ if (typeof(window.ssrClashResetDefaults) !== "function") {
 					(domainRulesPolicies.length > shown.length ? ' …' : ''));
 			}
 			setPanelStatus('<%:Ready.%>', 'ok');
+		});
+	}
+
+	function openSplitRulesPanel(sid) {
+		loadCustomRulesData(sid);
+		return false;
+	}
+
+	function openDomainRulesPanel(sid) {
+		loadCustomRulesData(sid);
+		return false;
+	}
+
+	function saveSplitRules(btn) {
+		if (!currentEditorSid) {
+			return false;
+		}
+		var original = btn.value;
+		btn.disabled = true;
+		btn.value = '<%:Saving...%>';
+
+		window.ssrXHR.post('<%=luci.dispatcher.build_url("admin", "services", "shadowsocksr", "clash_split_rules_save")%>', {
+			sid: currentEditorSid,
+			rules: JSON.stringify(splitRules)
+		}, function(x, result) {
+			btn.disabled = false;
+			btn.value = original;
+			if (result && result.success) {
+				splitRules = normalizeSplitRules(result.rules);
+				splitRulesDirty = false;
+				closeSplitRuleEditor();
+				renderSplitRuleList();
+				var detail = '';
+				if (typeof result.injected === 'number') {
+					detail = ' (<%:applied%>=' + result.injected + ', <%:skipped%>=' + (result.skipped || 0) + ')';
+				}
+				setSplitHint('');
+				setPanelStatus('<%:Split rules saved.%>' + detail, 'ok');
+			} else {
+				setPanelStatus('<%:Failed to save split rules.%>', 'err');
+			}
 		});
 		return false;
 	}
@@ -1380,6 +1968,7 @@ if (typeof(window.ssrClashResetDefaults) !== "function") {
 		if (sid) {
 			currentPanelSid = sid;
 		}
+		splitRulesDirty = false;
 		mask.style.display = 'block';
 		modal.style.display = 'block';
 		modal.scrollTop = 0;
@@ -1534,14 +2123,42 @@ if (typeof(window.ssrClashResetDefaults) !== "function") {
 			domainTemplateBtn.onclick = insertPikpakTemplate;
 		}
 
-		var serviceSplitApplyBtn = $('ssr-service-split-apply');
-		if (serviceSplitApplyBtn) {
-			serviceSplitApplyBtn.onclick = generateServiceRules;
+		var splitAddPresetBtn = $('ssr-split-add-preset');
+		if (splitAddPresetBtn) {
+			splitAddPresetBtn.onclick = addSplitPresetRule;
 		}
 
-		var serviceSplitDefaultBtn = $('ssr-service-split-default');
-		if (serviceSplitDefaultBtn) {
-			serviceSplitDefaultBtn.onclick = autoPickServiceGroups;
+		var splitAddCustomBtn = $('ssr-split-add-custom');
+		if (splitAddCustomBtn) {
+			splitAddCustomBtn.onclick = function() {
+				openSplitRuleEditor(null);
+				return false;
+			};
+		}
+
+		var splitEditApplyBtn = $('ssr-split-edit-apply');
+		if (splitEditApplyBtn) {
+			splitEditApplyBtn.onclick = applySplitRuleEditor;
+		}
+
+		var splitEditCancelBtn = $('ssr-split-edit-cancel');
+		if (splitEditCancelBtn) {
+			splitEditCancelBtn.onclick = function() {
+				closeSplitRuleEditor();
+				return false;
+			};
+		}
+
+		var splitEditTypeSel = $('ssr-split-edit-type');
+		if (splitEditTypeSel) {
+			splitEditTypeSel.addEventListener('change', updateSplitEditorPlaceholder);
+		}
+
+		var splitSaveBtn = $('ssr-clash-split-rules-save');
+		if (splitSaveBtn) {
+			splitSaveBtn.onclick = function() {
+				return saveSplitRules(this);
+			};
 		}
 
 		var domainSaveBtn = $('ssr-clash-domain-rules-save');

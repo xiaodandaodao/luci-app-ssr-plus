@@ -243,15 +243,21 @@ __COMPONENT_SCRIPT__
       if (u.indexOf('delay') >= 0) {
         payload = { success: true, delays: {} };
       } else if (u.indexOf('custom_rules') >= 0 && u.indexOf('save') < 0) {
-        // 服务分流配置器需要 active/policies/rules 三字段
-        payload = { active: true, sid: 'demo', policies: mockPolicies(), rules: '' };
+        // 分流规则 / 自定义规则页签需要 active/policies/rules/split_rules
+        payload = { active: true, sid: 'demo', policies: mockPolicies(), rules: '', split_rules: [] };
       } else {
         payload = freshMock();
       }
       window.setTimeout(function() { cb(null, payload); }, 160);
     },
     post: function(url, params, cb) {
-      window.setTimeout(function() { cb(null, { success: true }); }, 120);
+      var payload = { success: true };
+      if (String(url).indexOf('clash_split_rules_save') >= 0) {
+        var rules = [];
+        try { rules = JSON.parse((params && params.rules) || '[]'); } catch (e) {}
+        payload = { success: true, restarted: false, injected: 1, skipped: 0, rules: rules };
+      }
+      window.setTimeout(function() { cb(null, payload); }, 120);
     }
   };
 

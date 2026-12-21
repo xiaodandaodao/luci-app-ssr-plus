@@ -651,8 +651,10 @@ end
 -- 订阅自带的规则是机场按自己的偏好切的，改不动。碰到「域名规则失效」「某个服务
 -- 被 GeoIP 误判成国内」这类事，需要一个自己能插规则的地方。
 --
--- /etc/ssrplus/custom_rules.conf，一行一条 Clash 原生规则（# 注释、空行忽略），
--- 原样插到 rules 的**最前面**，优先级压过订阅里的全部规则：
+-- /etc/ssrplus/split_rules.conf（面板「分流规则」页签按列表顺序生成）与
+-- /etc/ssrplus/custom_rules.conf（手写规则）合在一起读，一行一条 Clash 原生规则
+-- （# 注释、空行忽略），原样插到 rules 的**最前面**，优先级压过订阅里的全部规则；
+-- 分流规则排在前面，手写规则紧随其后：
 --
 --   DOMAIN,access.mypikpak.com,Proxies
 --   DOMAIN-SUFFIX,mypikpak.com,Proxies
@@ -664,6 +666,8 @@ end
 -- ---------------------------------------------------------------------------
 
 local CUSTOM_RULES_FILE = "/etc/ssrplus/custom_rules.conf"
+-- 面板「分流规则」页签生成的有序规则（先读它，再读手写 custom_rules.conf）
+local SPLIT_RULES_FILE = "/etc/ssrplus/split_rules.conf"
 
 local BUILTIN_POLICIES = {
 	DIRECT = true, REJECT = true, ["REJECT-DROP"] = true,
@@ -673,18 +677,25 @@ local BUILTIN_POLICIES = {
 -- 这两类的写法是 MATCH,<策略>，没有参数段
 local POLICY_AT_INDEX_2 = { MATCH = true, FINAL = true }
 
-local function read_custom_rule_lines()
-	local data = nixio.fs.readfile(CUSTOM_RULES_FILE)
+local function append_custom_rule_lines(lines, seen, path)
+	local data = nixio.fs.readfile(path)
 	if not data or data == "" then
-		return {}
+		return
 	end
-	local lines = {}
 	for line in tostring(data):gmatch("[^\r\n]+") do
 		local text = trim(line)
-		if text ~= "" and text:sub(1, 1) ~= "#" then
+		if text ~= "" and text:sub(1, 1) ~= "#" and not seen[text] then
+			seen[text] = true
 			lines[#lines + 1] = text
 		end
 	end
+end
+
+local function read_custom_rule_lines()
+	local lines = {}
+	local seen = {}
+	append_custom_rule_lines(lines, seen, SPLIT_RULES_FILE)
+	append_custom_rule_lines(lines, seen, CUSTOM_RULES_FILE)
 	return lines
 end
 
