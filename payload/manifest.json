@@ -1,13 +1,13 @@
 {
   "format": 1,
-  "generated_from_version": "198-r2008",
-  "generated_from_commit": "699bb98",
+  "generated_from_version": "198-r2009",
+  "generated_from_commit": "e363c47",
   "patch": "ssrplus-local-changes.patch",
   "packages": {
     "app": "luci-app-ssr-plus",
     "i18n": "luci-i18n-ssr-plus-zh-cn"
   },
-  "mtime": 1797859413,
+  "mtime": 1797860671,
   "files": [
     {
       "target": "app",
@@ -71,7 +71,7 @@
       "source": "luci-app-ssr-plus/po/zh_Hans/ssr-plus.po",
       "new": false,
       "mode": "0644",
-      "sha256": "f4ffa5a27ac2c4ce1c4847c2630573b7a3789d2cc14033c0fbd63336d694c126"
+      "sha256": "efae52e9cee4dd2261dfa3a6e71d528079efe8e5bc4b9f870de03d33cf9cd20f"
     },
     {
       "target": "app",

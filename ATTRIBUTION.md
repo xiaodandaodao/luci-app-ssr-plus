@@ -11,7 +11,7 @@
 | 上游仓库 | `https://github.com/fw876/helloworld` |
 | 基线 tag | **v198.7** |
 | 基线 commit | `54a582f`（luci-app-ssr-plus: bump version to v198.7） |
-| 包版本 | `luci-app-ssr-plus` `198-r2008`（上游 v198.7 为 `198-r7`）<br>版本号规则：`<上游 release><两位本方修订序>`；跨大版本时沿用现有前缀以保证单调递增，故上游 v198.7 的第 1 版为 `2007`、第 2 版为 `2008`（v198.2 的第 1/2 版为 `2001` / `2002`） |
+| 包版本 | `luci-app-ssr-plus` `198-r2009`（上游 v198.7 为 `198-r7`）<br>版本号规则：`<上游 release><两位本方修订序>`；跨大版本时沿用现有前缀以保证单调递增，故上游 v198.7 的第 1 版为 `2007`、第 2 版为 `2008`、第 3 版为 `2009`（v198.2 的第 1/2 版为 `2001` / `2002`） |
 | 许可证 | GPL-3.0（随仓库保留上游 `LICENSE` 原文，未改动） |
 
 上游 monorepo 里 `luci-app-ssr-plus/` 是一个子目录，本仓库把它**提升为仓库根**：
@@ -262,7 +262,7 @@ Mihomo 面板新增「分流规则」页签：内置 8 个服务预设（`GEOSIT
 | `luasrc/view/shadowsocksr/clash_main_panel.htm` | 新增「分流规则」导航页签与面板（预设下拉、自定义规则编辑器、`⋮⋮` 拖动排序、↑↓ 排序、停用勾选、策略下拉、删除），移除旧的按服务分流配置器；两页签共享 `clash_custom_rules` 数据加载，未保存改动切换页签不丢；自定义规则在前端先做逗号/空白/GEOSITE/IP 前缀校验 |
 | `luasrc/controller/shadowsocksr.lua` | 新增 `split_rules.json`（结构化）/ `split_rules.conf`（编译后规则）读写与白名单规整（UTF-8 安全截断、禁用规则不落盘、IP 自动区分 v4/v6 + `no-resolve`）；新增 `clash_split_rules_save` 端点；`clash_custom_rules` GET 附带 `split_rules`；旧版 `neo service split` 标记段迁移；手写 `custom_rules.conf` 与分流规则互不影响，保存后统一走 `apply_clash_custom_rules` 重新生成并热重载 |
 | `root/usr/share/shadowsocksr/clash_yaml.lua` | `read_custom_rule_lines()` 改为先读 `split_rules.conf` 再读 `custom_rules.conf`，逐字去重后注入 `rules` 最前面 |
-| `po/zh_Hans/ssr-plus.po`、`po/templates/ssr-plus.pot` | 新增 32 条中文文案与模板条目 |
+| `po/zh_Hans/ssr-plus.po`、`po/templates/ssr-plus.pot` | 新增 32 条中文文案与模板条目；2009 补齐 24 条 DNS 服务器选项中文翻译及「Clash 自动切换」提示翻译 |
 | `tools/build_splitrules_harness.py`、`tools/split_rules_test.js`、`tools/split_rules_backend_test.py` | 离线交互预览 / jsdom 交互测试（49 项）/ Lua 5.1 后端测试（含迁移与注入，28 项） |
 
 ## 3. 本仓库新增的非上游文件

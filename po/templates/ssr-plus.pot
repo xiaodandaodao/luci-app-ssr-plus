@@ -3926,3 +3926,7 @@ msgstr ""
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm:1902
 msgid "Failed to save split rules."
 msgstr ""
+
+#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:706
+msgid "Turn on \"Mihomo Smart Grouping and Auto Select\" on the Servers page first."
+msgstr ""

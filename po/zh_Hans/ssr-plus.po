@@ -44,11 +44,11 @@ msgstr ""
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:226
 msgid "360 Security DNS (China Telecom) (101.226.4.6)"
-msgstr ""
+msgstr "360 安全 DNS（中国电信）（101.226.4.6）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:227
 msgid "360 Security DNS (China Unicom) (123.125.81.6)"
-msgstr ""
+msgstr "360 安全 DNS（中国联通）（123.125.81.6）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:96
 msgid "4 Threads"
@@ -147,7 +147,7 @@ msgstr "【广告屏蔽】数据库"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:224
 msgid "AliYun Public DNS (223.5.5.5)"
-msgstr ""
+msgstr "阿里云公共 DNS（223.5.5.5）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:611
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:723
@@ -293,7 +293,7 @@ msgstr "【百度】连通性检查"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:225
 msgid "Baidu Public DNS (180.76.76.76)"
-msgstr ""
+msgstr "百度公共 DNS（180.76.76.76）"
 
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/ssrurl.htm:427
 msgid "Base64 sstr failed."
@@ -326,7 +326,7 @@ msgstr "关闭窗口"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:228
 msgid "CNNIC SDNS (1.2.4.8)"
-msgstr ""
+msgstr "CNNIC SDNS 公共 DNS（1.2.4.8）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1041
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1967
@@ -503,12 +503,12 @@ msgstr "关闭"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:173
 msgid "Cloudflare DNS"
-msgstr ""
+msgstr "Cloudflare 公共 DNS"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:160
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:201
 msgid "Cloudflare DNS (1.1.1.1)"
-msgstr ""
+msgstr "Cloudflare 公共 DNS（1.1.1.1）"
 
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:472
 #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:507
@@ -669,7 +669,7 @@ msgstr "DNS 防污染服务"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:223
 msgid "DNSPod Public DNS (119.29.29.29)"
-msgstr ""
+msgstr "DNSPod 公共 DNS（119.29.29.29）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1460
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1470
@@ -1231,17 +1231,17 @@ msgstr "【谷歌】连通性检查"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:168
 msgid "Google Public DNS"
-msgstr ""
+msgstr "谷歌公共 DNS"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:150
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:191
 msgid "Google Public DNS (8.8.4.4)"
-msgstr ""
+msgstr "谷歌公共 DNS（8.8.4.4）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:151
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:192
 msgid "Google Public DNS (8.8.8.8)"
-msgstr ""
+msgstr "谷歌公共 DNS（8.8.8.8）"
 
 #: applications/luci-app-ssr-plus/root/usr/share/rpcd/acl.d/luci-app-ssr-plus.json:3
 msgid "Grant UCI access for luci-app-ssr-plus"
@@ -1537,44 +1537,44 @@ msgstr "最新版本"
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:154
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:195
 msgid "Level 3 Public DNS (209.244.0.3)"
-msgstr ""
+msgstr "Level 3 公共 DNS（209.244.0.3）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:155
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:196
 msgid "Level 3 Public DNS (209.244.0.4)"
-msgstr ""
+msgstr "Level 3 公共 DNS（209.244.0.4）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:156
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:197
 msgid "Level 3 Public DNS (4.2.2.1)"
-msgstr ""
+msgstr "Level 3 公共 DNS（4.2.2.1）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:157
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:198
 msgid "Level 3 Public DNS (4.2.2.2)"
-msgstr ""
+msgstr "Level 3 公共 DNS（4.2.2.2）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:158
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:199
 msgid "Level 3 Public DNS (4.2.2.3)"
-msgstr ""
+msgstr "Level 3 公共 DNS（4.2.2.3）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:159
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:200
 msgid "Level 3 Public DNS (4.2.2.4)"
-msgstr ""
+msgstr "Level 3 公共 DNS（4.2.2.4）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:170
 msgid "Level 3 Public DNS-1 (209.244.0.3-4)"
-msgstr ""
+msgstr "Level 3 公共 DNS-1（209.244.0.3-4）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:171
 msgid "Level 3 Public DNS-2 (4.2.2.1-2)"
-msgstr ""
+msgstr "Level 3 公共 DNS-2（4.2.2.1-2）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:172
 msgid "Level 3 Public DNS-3 (4.2.2.3-4)"
-msgstr ""
+msgstr "Level 3 公共 DNS-3（4.2.2.3-4）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/advanced.lua:294
 msgid "Limit the maximum number of splits."
@@ -1786,7 +1786,7 @@ msgstr ""
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:222
 msgid "Nanjing Xinfeng 114DNS (114.114.114.114)"
-msgstr ""
+msgstr "南京信风 114DNS（114.114.114.114）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1042
 msgid "New Reno"
@@ -1972,17 +1972,17 @@ msgstr "OpenClash GeoSite 数据库"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:169
 msgid "OpenDNS"
-msgstr ""
+msgstr "OpenDNS 公共 DNS"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:153
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:194
 msgid "OpenDNS (208.67.220.220)"
-msgstr ""
+msgstr "OpenDNS 公共 DNS（208.67.220.220）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:152
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:193
 msgid "OpenDNS (208.67.222.222)"
-msgstr ""
+msgstr "OpenDNS 公共 DNS（208.67.222.222）"
 
 #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1233
 msgid ""
@@ -4448,3 +4448,6 @@ msgstr "IP 段需要带前缀长度，例如 1.2.3.0/24。"
 
 msgid "GEOSITE tags may only contain letters, digits, dot, dash, underscore and exclamation mark."
 msgstr "GEOSITE 标签只能包含字母、数字、点、短横线、下划线和感叹号。"
+
+msgid "Turn on \"Mihomo Smart Grouping and Auto Select\" on the Servers page first."
+msgstr "请先在「服务器节点」页面开启「Clash 自动切换」。"
