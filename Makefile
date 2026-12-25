@@ -2,11 +2,15 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-ssr-plus
 PKG_VERSION:=198
+<<<<<<< ours
 # PKG_RELEASE 编码规则：<上游 release><两位本方修订序>
 #   上游 v198.7 的第 1 版 = 2007；同一基线上的下一次修订 = 2008。
 #   必须是纯数字且单调递增 —— apk 的 "-r" 后只接受整数（RE13 这类写法会被 mkpkg 拒绝），
 #   数字编码同时保证 opkg/apk 都会把它判定为「比旧版新」的升级。
 PKG_RELEASE:=2009
+=======
+PKG_RELEASE:=8
+>>>>>>> theirs
 
 PKG_CONFIG_DEPENDS:= \
 	CONFIG_PACKAGE_$(PKG_NAME)_Iptables_Transparent_Proxy \
