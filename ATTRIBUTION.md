@@ -11,14 +11,14 @@
 | 上游仓库 | `https://github.com/fw876/helloworld` |
 | 基线 tag | **v198.8** |
 | 基线 commit | `796672b`（luci-app-ssr-plus: bump version to v198.8） |
-| 包版本 | `luci-app-ssr-plus` `198-r2010` |
+| 包版本 | `luci-app-ssr-plus` `198-r2011` |
 | 上游包 release | 上游同 tag 自带 `198-r8` |
 | 许可证 | GPL-3.0（随仓库保留上游 `LICENSE` 原文，未改动） |
 
 版本号规则（`PKG_RELEASE`）：`<两位版本桶><两位本方修订序>`，纯数字。版本桶随上游
 大版本线递增（v196.x 用 `19`、v198.x 用 `20`），桶内按 `01`…`99` 顺序占号；同一基线上
 若又发了功能 / 翻译提交，号位继续 `+1`，绝不回退 —— 回退会让 `apk` / `opkg` 判定为
-「不是升级」而拒绝安装。当前号位是 `2010`，逐版沿革见 README 的版本对照表。
+「不是升级」而拒绝安装。当前号位是 `2011`，逐版沿革见 README 的版本对照表。
 
 上游 monorepo 里 `luci-app-ssr-plus/` 是一个子目录，本仓库把它**提升为仓库根**：
 

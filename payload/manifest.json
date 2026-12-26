@@ -1,13 +1,13 @@
 {
   "format": 1,
-  "generated_from_version": "198-r2010",
-  "generated_from_commit": "0db9d33",
+  "generated_from_version": "198-r2011",
+  "generated_from_commit": "f38a55b",
   "patch": "ssrplus-local-changes.patch",
   "packages": {
     "app": "luci-app-ssr-plus",
     "i18n": "luci-i18n-ssr-plus-zh-cn"
   },
-  "mtime": 1798288943,
+  "mtime": 1798289162,
   "files": [
     {
       "target": "app",

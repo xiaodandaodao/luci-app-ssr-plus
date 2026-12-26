@@ -38,7 +38,7 @@ patch -p1 < /path/to/ssrplus-local-changes.patch   # 没有 git 也能用
 ```bash
 cd /path/to/ssrplus-local-build
 ./build.py --src /path/to/helloworld --out ./out
-# 产物：luci-app-ssr-plus_198-r2010_all.ipk / luci-app-ssr-plus-198-r2010.apk + 中文语言包
+# 产物：luci-app-ssr-plus_198-r2011_all.ipk / luci-app-ssr-plus-198-r2011.apk + 中文语言包
 ```
 
 ### 补丁包含哪些改动
@@ -57,7 +57,7 @@ cd /path/to/ssrplus-local-build
 | `root/usr/share/shadowsocksr/shadowsocksr.config` | 新增选项的默认值 |
 | `po/zh_Hans/ssr-plus.po`、`po/templates/ssr-plus.pot` | 新增文案的中文翻译 |
 | `root/usr/share/shadowsocksr/update_components.sh` | 主程序在线升级源改指本仓库 Release；geo 升级前 `mkdir -p` 目标目录；`download_file` / `fetch_text` 增加 jsdelivr 与 GitHub 加速代理兜底；替换已失效的 `mirror.ghproxy.com` |
-| `Makefile` | `PKG_RELEASE` → `2010`（编码规则见 `../ATTRIBUTION.md` §1） |
+| `Makefile` | `PKG_RELEASE` → `2011`（编码规则见 `../ATTRIBUTION.md` §1） |
 
 > 补丁带的就是本项目相对上游的**全部**差异，目标版本见 `../ATTRIBUTION.md` §1 ——
 > 除了主程序在线升级源与下载兜底，还包括延迟可视化、自动切换、排障增强、自定义节点组
@@ -147,8 +147,8 @@ python3 tools/inject_pkg.py apply --payload payload/ \
 | 参数 | ipk | apk |
 |---|---|---|
 | 不加 | 沿用原版本号（推荐） | 沿用原版本号（推荐） |
-| `--version-suffix +sg1` | `198-r2010+sg1` | ❌ 拒绝（apk 只接受 `<数字>[-r<整数>]`） |
-| `--version-suffix a` | `198-r2010a` | `198a-r2010`（单字母版本后缀） |
+| `--version-suffix +sg1` | `198-r2011+sg1` | ❌ 拒绝（apk 只接受 `<数字>[-r<整数>]`） |
+| `--version-suffix a` | `198-r2011a` | `198a-r2011`（单字母版本后缀） |
 | `--revision 1013` | `198-r1013` | `198-r1013` |
 
 apk 的版本号语法实测很严：`+sg` / `~sg` / `.sg1` / `-sg` 全部被 `apk mkpkg` 拒绝，

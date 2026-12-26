@@ -7,7 +7,7 @@ PKG_VERSION:=198
 #   号位被占用（同一基线上又加了功能 / 翻译提交）就继续 +1，绝不回退 ——
 #   回退会让 apk / opkg 判定为「不是升级」而拒绝安装。
 #   必须纯数字：apk 的 "-r" 后只接受整数（RE13 这类写法会被 mkpkg 拒绝）。
-PKG_RELEASE:=2010
+PKG_RELEASE:=2011
 
 PKG_CONFIG_DEPENDS:= \
 	CONFIG_PACKAGE_$(PKG_NAME)_Iptables_Transparent_Proxy \
