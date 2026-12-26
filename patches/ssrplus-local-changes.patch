@@ -1,17 +1,18 @@
 diff --git a/Makefile b/Makefile
-index cfdb80d5..17bf039a 100644
+index 3cf4f54a..6bbe310a 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -2,7 +2,11 @@ include $(TOPDIR)/rules.mk
+@@ -2,7 +2,12 @@ include $(TOPDIR)/rules.mk
  
  PKG_NAME:=luci-app-ssr-plus
  PKG_VERSION:=198
--PKG_RELEASE:=7
+-PKG_RELEASE:=8
 +# PKG_RELEASE 编码规则：<上游 release><两位本方修订序>
-+#   上游 v198.7 的第 1 版 = 2007；同一基线上的下一次修订 = 2008。
++#   上游 v198.8 的号位（2008）已被 v198.7 基线上的 2008 / 2009 占用，
++#   按单调递增顺延，本轮第 1 版 = 2010。
 +#   必须是纯数字且单调递增 —— apk 的 "-r" 后只接受整数（RE13 这类写法会被 mkpkg 拒绝），
 +#   数字编码同时保证 opkg/apk 都会把它判定为「比旧版新」的升级。
-+PKG_RELEASE:=2009
++PKG_RELEASE:=2010
  
  PKG_CONFIG_DEPENDS:= \
  	CONFIG_PACKAGE_$(PKG_NAME)_Iptables_Transparent_Proxy \
@@ -917,10 +918,10 @@ index 3b65d12a..5073bdd7 100644
  o.cfgvalue = function(self)
  	return m.uci:get_first("shadowsocksr", "global", "component_mirror") or "direct"
 diff --git a/luasrc/model/cbi/shadowsocksr/servers.lua b/luasrc/model/cbi/shadowsocksr/servers.lua
-index e7b13faa..fa1facf3 100644
+index 7cb91b54..eb29f9c9 100644
 --- a/luasrc/model/cbi/shadowsocksr/servers.lua
 +++ b/luasrc/model/cbi/shadowsocksr/servers.lua
-@@ -587,6 +587,41 @@ if has_mihomo then
+@@ -597,6 +597,41 @@ if has_mihomo then
  	o:value("https://gist.githubusercontent.com/vernesong/4c27ed54ab2a5fedd9c4011389ac11ed/raw/lhie1_clash.ini", "lhie1")
  	o.rmempty = true
  	o:depends("sub_convert", "1")
@@ -5868,11 +5869,11 @@ index e92608fb..2c7dcad1 100644
  						</div>
  						<div class="component-select-item">
 diff --git a/po/templates/ssr-plus.pot b/po/templates/ssr-plus.pot
-index e50831a2..04d05786 100644
+index e4e5c69e..3513fdc8 100644
 --- a/po/templates/ssr-plus.pot
 +++ b/po/templates/ssr-plus.pot
-@@ -3488,3 +3488,445 @@ msgstr ""
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1922
+@@ -3574,3 +3574,445 @@ msgstr ""
+ #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1957
  msgid "xudpProxyUDP443"
  msgstr ""
 +
@@ -6318,10 +6319,10 @@ index e50831a2..04d05786 100644
 +msgid "Turn on \"Mihomo Smart Grouping and Auto Select\" on the Servers page first."
 +msgstr ""
 diff --git a/po/zh_Hans/ssr-plus.po b/po/zh_Hans/ssr-plus.po
-index b026134e..ffc7a8ed 100644
+index 4fa0a0f4..95e92662 100644
 --- a/po/zh_Hans/ssr-plus.po
 +++ b/po/zh_Hans/ssr-plus.po
-@@ -44,11 +44,11 @@ msgstr ""
+@@ -70,11 +70,11 @@ msgstr ""
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:226
  msgid "360 Security DNS (China Telecom) (101.226.4.6)"
@@ -6335,16 +6336,16 @@ index b026134e..ffc7a8ed 100644
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:96
  msgid "4 Threads"
-@@ -147,7 +147,7 @@ msgstr "【广告屏蔽】数据库"
+@@ -190,7 +190,7 @@ msgstr "【广告屏蔽】数据库"
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:224
  msgid "AliYun Public DNS (223.5.5.5)"
 -msgstr ""
 +msgstr "阿里云公共 DNS（223.5.5.5）"
  
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:611
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:723
-@@ -293,7 +293,7 @@ msgstr "【百度】连通性检查"
+ #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:621
+ #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua:733
+@@ -336,7 +336,7 @@ msgstr "【百度】连通性检查"
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:225
  msgid "Baidu Public DNS (180.76.76.76)"
@@ -6353,7 +6354,7 @@ index b026134e..ffc7a8ed 100644
  
  #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/ssrurl.htm:427
  msgid "Base64 sstr failed."
-@@ -326,7 +326,7 @@ msgstr "关闭窗口"
+@@ -369,7 +369,7 @@ msgstr "关闭窗口"
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:228
  msgid "CNNIC SDNS (1.2.4.8)"
@@ -6361,8 +6362,8 @@ index b026134e..ffc7a8ed 100644
 +msgstr "CNNIC SDNS 公共 DNS（1.2.4.8）"
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1041
- #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1967
-@@ -503,12 +503,12 @@ msgstr "关闭"
+ #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:2038
+@@ -546,12 +546,12 @@ msgstr "关闭"
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:173
  msgid "Cloudflare DNS"
@@ -6377,7 +6378,7 @@ index b026134e..ffc7a8ed 100644
  
  #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:472
  #: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm:507
-@@ -669,7 +669,7 @@ msgstr "DNS 防污染服务"
+@@ -712,7 +712,7 @@ msgstr "DNS 防污染服务"
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:223
  msgid "DNSPod Public DNS (119.29.29.29)"
@@ -6386,7 +6387,7 @@ index b026134e..ffc7a8ed 100644
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1460
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1470
-@@ -1231,17 +1231,17 @@ msgstr "【谷歌】连通性检查"
+@@ -1299,17 +1299,17 @@ msgstr "【谷歌】连通性检查"
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:168
  msgid "Google Public DNS"
@@ -6407,7 +6408,7 @@ index b026134e..ffc7a8ed 100644
  
  #: applications/luci-app-ssr-plus/root/usr/share/rpcd/acl.d/luci-app-ssr-plus.json:3
  msgid "Grant UCI access for luci-app-ssr-plus"
-@@ -1537,44 +1537,44 @@ msgstr "最新版本"
+@@ -1605,44 +1605,44 @@ msgstr "最新版本"
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:154
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:195
  msgid "Level 3 Public DNS (209.244.0.3)"
@@ -6461,7 +6462,7 @@ index b026134e..ffc7a8ed 100644
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/advanced.lua:294
  msgid "Limit the maximum number of splits."
-@@ -1786,7 +1786,7 @@ msgstr ""
+@@ -1854,7 +1854,7 @@ msgstr ""
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:222
  msgid "Nanjing Xinfeng 114DNS (114.114.114.114)"
@@ -6470,7 +6471,7 @@ index b026134e..ffc7a8ed 100644
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1042
  msgid "New Reno"
-@@ -1972,17 +1972,17 @@ msgstr "OpenClash GeoSite 数据库"
+@@ -2039,17 +2039,17 @@ msgstr "OpenClash GeoSite 数据库"
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:169
  msgid "OpenDNS"
@@ -6491,7 +6492,7 @@ index b026134e..ffc7a8ed 100644
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1233
  msgid ""
-@@ -3225,7 +3225,7 @@ msgstr "一旦启用，它只能在本地进行访问。在使用“反向代理
+@@ -3297,7 +3297,7 @@ msgstr "一旦启用，它只能在本地进行访问。在使用“反向代理
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1461
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1471
  msgid "WireGuard"
@@ -6500,7 +6501,7 @@ index b026134e..ffc7a8ed 100644
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1541
  msgid "Wireguard allows only traffic from specific source IP."
-@@ -3523,6 +3523,393 @@ msgstr "UDP 最大并发连接数"
+@@ -3613,6 +3613,393 @@ msgstr ""
  msgid "xudpProxyUDP443"
  msgstr "对被代理的 UDP/443 流量处理方式"
  
@@ -6894,7 +6895,7 @@ index b026134e..ffc7a8ed 100644
  #~ msgid "CHECK AND UPDATE"
  #~ msgstr "检查并更新"
  
-@@ -3951,56 +4338,116 @@ msgstr "对被代理的 UDP/443 流量处理方式"
+@@ -4041,56 +4428,116 @@ msgstr "对被代理的 UDP/443 流量处理方式"
  #~ msgid "Reset Error"
  #~ msgstr "重置错误"
  
