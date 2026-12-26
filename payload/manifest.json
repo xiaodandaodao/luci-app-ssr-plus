@@ -1,13 +1,13 @@
 {
   "format": 1,
-  "generated_from_version": "198-r2009",
-  "generated_from_commit": "e363c47",
+  "generated_from_version": "198-r2010",
+  "generated_from_commit": "5f3cbce",
   "patch": "ssrplus-local-changes.patch",
   "packages": {
     "app": "luci-app-ssr-plus",
     "i18n": "luci-i18n-ssr-plus-zh-cn"
   },
-  "mtime": 1797860671,
+  "mtime": 1798286734,
   "files": [
     {
       "target": "app",
@@ -31,7 +31,7 @@
       "source": "luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua",
       "new": false,
       "mode": "0644",
-      "sha256": "04eba68d6815922a5fd9ffa57d50e311ab0d33a0b2c960ad7cf15ee22bac2f05"
+      "sha256": "0f08fdde90046e0feb62ed495d1dd9ab551dd1e9aa942bd487489e29c3c965b4"
     },
     {
       "target": "app",
@@ -71,7 +71,7 @@
       "source": "luci-app-ssr-plus/po/zh_Hans/ssr-plus.po",
       "new": false,
       "mode": "0644",
-      "sha256": "efae52e9cee4dd2261dfa3a6e71d528079efe8e5bc4b9f870de03d33cf9cd20f"
+      "sha256": "55c06b9658b546a66da9a1a914d44758ebdc2893fe799ef6f661fae0a09ef14f"
     },
     {
       "target": "app",

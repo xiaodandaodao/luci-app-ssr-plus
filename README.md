@@ -1,10 +1,10 @@
 # luci-app-ssr-plus
 
-基于上游 [`fw876/helloworld`](https://github.com/fw876/helloworld) v198.7 的 ShadowsocksR Plus+ 衍生版：增强 Mihomo 面板，支持自动切换、延迟可视化与**内置分流**。
+基于上游 [`fw876/helloworld`](https://github.com/fw876/helloworld) v198.8 的 ShadowsocksR Plus+ 衍生版：增强 Mihomo 面板，支持自动切换、延迟可视化与**内置分流**。
 
-![version](https://img.shields.io/badge/version-198--r2009-blue)
+![version](https://img.shields.io/badge/version-198--r2010-blue)
 ![license](https://img.shields.io/badge/license-GPL--3.0-green)
-![upstream](https://img.shields.io/badge/upstream-v198.7-orange)
+![upstream](https://img.shields.io/badge/upstream-v198.8-orange)
 
 ## 安装
 
@@ -12,11 +12,11 @@
 
 ```sh
 # opkg（ipk）
-opkg install luci-app-ssr-plus_198-r2009_all.ipk
+opkg install luci-app-ssr-plus_198-r2010_all.ipk
 opkg install luci-i18n-ssr-plus-zh-cn_*_all.ipk
 
 # apk（apk-tools v3）
-apk add --allow-untrusted ./luci-app-ssr-plus-198-r2009.apk
+apk add --allow-untrusted ./luci-app-ssr-plus-198-r2010.apk
 apk add --allow-untrusted ./luci-i18n-ssr-plus-zh-cn-*.apk
 ```
 
