@@ -42,7 +42,7 @@ UPSTREAM_API = os.environ.get("UPSTREAM_API", "fw876/helloworld")
 PKG_SUBDIR = "luci-app-ssr-plus"        # 本包在上游 monorepo 里的路径
 PKG_PATHS = ["Makefile", "luasrc", "root", "po"]   # 属于「包本体」的路径，补丁只含这些
 BASE_FILE = ".upstream-base"
-DEFAULT_BASE = "v196.19"
+DEFAULT_BASE = "v198.8"
 NS = "refs/upstream-tags"               # 上游 tag 存这里，不与本仓库自己的 v* 混
 PATCH_OUT = "patches/ssrplus-local-changes.patch"
 PAYLOAD_OUT = "payload"
@@ -350,8 +350,14 @@ def regen_patch(tag):
     tree = sh(["git", "rev-parse", "%s:%s" % (ref, PKG_SUBDIR)]).stdout.strip()
     p = ROOT / PATCH_OUT
     p.parent.mkdir(parents=True, exist_ok=True)
+    # 补丁统一按「上游仓库视角」生成，路径带 luci-app-ssr-plus/ 前缀：
+    # 在 helloworld 根用 -p1、在本仓库根用 -p2 都能直接 apply，和 patches/README.md 一致。
+    # 不加前缀的话，两种文档写法都会报 "Makefile: No such file or directory"。
     with open(p, "w", encoding="utf-8") as fh:
-        fh.write(sh(["git", "diff", tree, "--"] + PKG_PATHS).stdout)
+        fh.write(sh(["git", "diff",
+                     "--src-prefix=a/%s/" % PKG_SUBDIR,
+                     "--dst-prefix=b/%s/" % PKG_SUBDIR,
+                     tree, "--"] + PKG_PATHS).stdout)
     n = len(re.findall(r"(?m)^diff --git ", p.read_text(encoding="utf-8")))
     log("%s 已重生成（相对上游 %s，%d 个文件）" % (PATCH_OUT, tag, n))
 
@@ -394,17 +400,50 @@ def bump_table(table, new_base, new_release):
     return "\n".join(out)
 
 
+def upstream_facts(tag):
+    """新基线 tag 对应的（短 commit、commit 标题、上游 PKG_VERSION / PKG_RELEASE）。"""
+    ref = "%s/%s" % (NS, tag)
+    raw = sh(["git", "log", "-1", "--abbrev=7", "--format=%h%x00%s", ref]).stdout.rstrip("\n")
+    short, _, subject = raw.partition("\x00")
+    mk = sh(["git", "show", "%s:%s/Makefile" % (ref, PKG_SUBDIR)]).stdout
+
+    def grab(field):
+        m = re.search(r"(?m)^%s\s*:?=\s*(\S+)" % field, mk)
+        return m.group(1) if m else ""
+
+    return short, subject, grab("PKG_VERSION"), grab("PKG_RELEASE")
+
+
+# 基线事实只出现在这些「锚点」上：正文里的历史叙述（「v198.7 的第 1 版为 2007」之类）
+# 一律不碰 —— 以前是全文替换 old_base，每同步一次就把版本沿革句改错一次。
+BASE_TAG_ROW = re.compile(r"(?m)^(\| 基线 tag \| \*\*)(v[0-9.]+)(\*\* \|)$")
+BASE_COMMIT_ROW = re.compile(r"(?m)^(\| 基线 commit \| )`[0-9a-f]{6,40}`（[^）]*）( \|)$")
+UPSTREAM_REL_ROW = re.compile(r"(?m)^(\| 上游包 release \| 上游同 tag 自带 )`[^`]+`( \|)$")
+README_BASE = re.compile(r"(上游 \[`fw876/helloworld`\]\([^)]*\) )(v[0-9.]+)( 的 )")
+README_BADGE_UP = re.compile(r"(badge/upstream-)(v[0-9.]+)(-)")
+README_BADGE_VER = re.compile(r"version-\d+--r\d+")
+PATCH_BASE = re.compile(r"(?m)^(补丁相对 \*\*上游 `fw876/helloworld` 当前基线 tag )`v[0-9.]+`(\*\* 生成)")
+# 两个脚本各有一份「基线兜底值」，只在 .upstream-base 缺失时用得上，但一样会过期
+SH_DEFAULT_BASE = re.compile(r'(?m)^DEFAULT_BASE="[^"]*"$')
+PY_DEFAULT_BASE = re.compile(r'(?m)^DEFAULT_BASE\s*=\s*"[^"]*"$')
+
+
 def refresh_docs(old_base, new_base, old_release, new_release):
     """把散落在文档/脚本里的基线 tag 与版本串跟着推进。
 
-    只动「数字型事实」：基线 tag、包版本串、PKG_RELEASE 数字。
-    README 的版本对照表是历史记录，单独走 split_table / bump_table，不参与全文替换。
+    只改三类数字型事实：基线 tag（含上游徽章、基线 commit）、包版本串、PKG_RELEASE。
+    README 的版本对照表是历史记录，单独走 split_table / bump_table。
+    除锚点以外的正文一律原样保留。
     """
     pkg_version = read_pkg_version()
     old_pkg = "%s-r%s" % (pkg_version, old_release)
     new_pkg = "%s-r%s" % (pkg_version, new_release)
+    up_short, up_subject, up_ver, up_rel = upstream_facts(new_base)
+    up_pkg = "%s-r%s" % (up_ver or pkg_version, up_rel) if up_rel else ""
+
+    missing = []
     touched = []
-    for rel in DOC_FILES:
+    for rel in list(DOC_FILES) + ["tools/auto_sync.py"]:
         f = ROOT / rel
         if not f.exists():
             continue
@@ -415,10 +454,40 @@ def refresh_docs(old_base, new_base, old_release, new_release):
         if rel == "README.md":
             txt, table = split_table(txt)
 
-        txt = txt.replace(old_base, new_base)
+        # 1) 基线锚点：ATTRIBUTION 的表格行、README 首句与上游徽章、patches/README 的基线句
+        for pat, repl, need in (
+            (BASE_TAG_ROW, lambda m: m.group(1) + new_base + m.group(3), rel == "ATTRIBUTION.md"),
+            (README_BASE, lambda m: m.group(1) + new_base + m.group(3), False),
+            (README_BADGE_UP, lambda m: m.group(1) + new_base + m.group(3), False),
+            (PATCH_BASE, lambda m: m.group(1) + "`%s`" % new_base + m.group(2), rel == "patches/README.md"),
+        ):
+            txt, n = pat.subn(repl, txt)
+            if need and not n:
+                missing.append("%s:%s" % (rel, pat.pattern[:24]))
+
+        # 2) 基线 commit：短哈希 + 上游自己的 commit 标题
+        if up_short:
+            txt, n = BASE_COMMIT_ROW.subn(
+                lambda m: "%s`%s`（%s）%s" % (m.group(1), up_short, up_subject, m.group(2)), txt)
+            if rel == "ATTRIBUTION.md" and not n:
+                missing.append("%s:基线 commit 行" % rel)
+
+        # 3) 上游包 release
+        if up_pkg:
+            txt, n = UPSTREAM_REL_ROW.subn(
+                lambda m: "%s`%s`%s" % (m.group(1), up_pkg, m.group(2)), txt)
+            if rel == "ATTRIBUTION.md" and not n:
+                missing.append("%s:上游包 release 行" % rel)
+
+        # 4) 版本徽章 badge/version-198--r2010（Markdown 里的双横线是 shields 的转义形式）
+        txt = README_BADGE_VER.sub("version-%s--r%s" % (pkg_version, new_release), txt)
+
+        # 5) 包版本串：`198-r2010`、`luci-app-ssr-plus_198-r2010_all.ipk`、`198-r2010+sg1` 都能命中
         txt = txt.replace(old_pkg, new_pkg)
-        if rel == "patches/README.md":
-            txt = txt.replace("`%s`" % old_release, "`%s`" % new_release)
+
+        # 6) 两个脚本里的基线兜底值
+        txt = SH_DEFAULT_BASE.sub('DEFAULT_BASE="%s"' % new_base, txt)
+        txt = PY_DEFAULT_BASE.sub('DEFAULT_BASE = "%s"' % new_base, txt)
 
         if table is not None:
             txt = txt.replace(TABLE_PLACEHOLDER, bump_table(table, new_base, new_release))
@@ -426,7 +495,10 @@ def refresh_docs(old_base, new_base, old_release, new_release):
         if txt != orig:
             f.write_text(txt, encoding="utf-8")
             touched.append(rel)
+
     log("文档版本串已刷新：%s" % (", ".join(touched) or "无变化"))
+    if missing:
+        log("[warn] 这些锚点没找到，文档结构可能变了，需要人工确认：%s" % "、".join(missing))
     return touched
 
 

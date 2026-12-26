@@ -1,25 +1,25 @@
-diff --git a/Makefile b/Makefile
-index 3cf4f54a..6bbe310a 100644
---- a/Makefile
-+++ b/Makefile
+diff --git a/luci-app-ssr-plus/Makefile b/luci-app-ssr-plus/Makefile
+index 3cf4f54a..2cb05d1c 100644
+--- a/luci-app-ssr-plus/Makefile
++++ b/luci-app-ssr-plus/Makefile
 @@ -2,7 +2,12 @@ include $(TOPDIR)/rules.mk
  
  PKG_NAME:=luci-app-ssr-plus
  PKG_VERSION:=198
 -PKG_RELEASE:=8
-+# PKG_RELEASE 编码规则：<上游 release><两位本方修订序>
-+#   上游 v198.8 的号位（2008）已被 v198.7 基线上的 2008 / 2009 占用，
-+#   按单调递增顺延，本轮第 1 版 = 2010。
-+#   必须是纯数字且单调递增 —— apk 的 "-r" 后只接受整数（RE13 这类写法会被 mkpkg 拒绝），
-+#   数字编码同时保证 opkg/apk 都会把它判定为「比旧版新」的升级。
++# PKG_RELEASE 编码规则：<版本桶><两位本方修订序>，全部纯数字
++#   版本桶随上游大版本线递增（v196.x 用 19、v198.x 用 20），桶内序号 01..99 顺序占号；
++#   号位被占用（同一基线上又加了功能 / 翻译提交）就继续 +1，绝不回退 ——
++#   回退会让 apk / opkg 判定为「不是升级」而拒绝安装。
++#   必须纯数字：apk 的 "-r" 后只接受整数（RE13 这类写法会被 mkpkg 拒绝）。
 +PKG_RELEASE:=2010
  
  PKG_CONFIG_DEPENDS:= \
  	CONFIG_PACKAGE_$(PKG_NAME)_Iptables_Transparent_Proxy \
-diff --git a/luasrc/controller/shadowsocksr.lua b/luasrc/controller/shadowsocksr.lua
-index c5b2984d..4450eb57 100644
---- a/luasrc/controller/shadowsocksr.lua
-+++ b/luasrc/controller/shadowsocksr.lua
+diff --git a/luci-app-ssr-plus/luasrc/controller/shadowsocksr.lua b/luci-app-ssr-plus/luasrc/controller/shadowsocksr.lua
+index c5b2984d..f80b0722 100644
+--- a/luci-app-ssr-plus/luasrc/controller/shadowsocksr.lua
++++ b/luci-app-ssr-plus/luasrc/controller/shadowsocksr.lua
 @@ -17,6 +17,33 @@ local COMPONENT_HELPER = "/usr/share/shadowsocksr/update_components.sh"
  local SERVER_DETECT_CACHE = "/tmp/ssrplus_server_detect.json"
  local SERVER_DETECT_LOCK = "/tmp/ssrplus_server_detect.lock"
@@ -54,7 +54,20 @@ index c5b2984d..4450eb57 100644
  local SUPPORTED_COMPONENTS = {
  	mainprogram = true,
  	xray = true,
-@@ -463,14 +490,23 @@ local function resolve_active_clash_sid(sid)
+@@ -33,6 +60,12 @@ local function trim(value)
+ 	return tostring(value or ""):gsub("^%s+", ""):gsub("%s+$", "")
+ end
+ 
++-- uci 的命名节名（cfgXXXXXX）只含字母、数字和下划线。delete 类接口会把 sid
++-- 拼进 shell 命令，先过一遍白名单，别让 `;` 之类的东西混进去（也不接受 @type[0]）
++local function valid_sid(value)
++	return type(value) == "string" and value:match("^[%w_]+$") ~= nil
++end
++
+ local function parse_nonnegative_int(value)
+ 	local number = tonumber(value)
+ 	if not number then
+@@ -463,14 +496,23 @@ local function resolve_active_clash_sid(sid)
  	return nil
  end
  
@@ -80,7 +93,7 @@ index c5b2984d..4450eb57 100644
  		luci.util.shellquote("Content-Type: application/json"),
  		luci.util.shellquote("Authorization: Bearer " .. secret),
  		method,
-@@ -515,6 +551,124 @@ local function parse_clash_groups(raw)
+@@ -515,6 +557,124 @@ local function parse_clash_groups(raw)
  	return groups
  end
  
@@ -205,7 +218,7 @@ index c5b2984d..4450eb57 100644
  local function parse_kv_output(raw)
  	local data = {}
  	for line in tostring(raw or ""):gmatch("[^\r\n]+") do
-@@ -678,9 +832,15 @@ function index()
+@@ -678,9 +838,15 @@ function index()
  	entry({"admin", "services", "shadowsocksr", "delete"}, call("act_delete"))
  	entry({"admin", "services", "shadowsocksr", "clash_panel"}, call("clash_panel")).leaf = true
  	entry({"admin", "services", "shadowsocksr", "clash_groups"}, call("clash_groups")).leaf = true
@@ -221,7 +234,77 @@ index c5b2984d..4450eb57 100644
  	entry({"admin", "services", "shadowsocksr", "clash_client_policies"}, call("clash_client_policies")).leaf = true
  	entry({"admin", "services", "shadowsocksr", "clash_client_rule_save"}, call("clash_client_rule_save")).leaf = true
  	entry({"admin", "services", "shadowsocksr", "clash_client_rule_clear"}, call("clash_client_rule_clear")).leaf = true
-@@ -1100,19 +1260,83 @@ end
+@@ -791,13 +957,13 @@ end
+ function act_delete_node()
+ 	local sid = luci.http.formvalue("sid")
+ 
+-	if not sid or sid == "" then
++	if not valid_sid(sid) or uci:get("shadowsocksr", sid) ~= "servers" then
+ 		luci.http.prepare_content("application/json")
+-		luci.http.write_json({ ret = 0, error = "missing sid" })
++		luci.http.write_json({ ret = 0, error = "invalid sid" })
+ 		return
+ 	end
+ 
+-	local del_cmd = luci.sys.call("uci -q delete shadowsocksr." .. sid)
++	local del_cmd = luci.sys.call("uci -q delete " .. luci.util.shellquote("shadowsocksr." .. sid))
+ 	if del_cmd ~= 0 then
+ 		luci.http.prepare_content("application/json")
+ 		luci.http.write_json({ ret = 0, error = "delete failed" })
+@@ -855,14 +1021,15 @@ end
+ 
+ function delete_subscribe_item()
+ 	local sid = trim(luci.http.formvalue("sid"))
+-	if sid == "" then
++	-- 只删订阅项：既挡住 `;` 这类注入，也避免误删 servers / global 等其它节
++	if not valid_sid(sid) or uci:get("shadowsocksr", sid) ~= "server_subscribe_item" then
+ 		luci.http.status(400, "Bad Request")
+ 		luci.http.prepare_content("application/json")
+-		luci.http.write_json({ ret = 0, error = "missing sid" })
++		luci.http.write_json({ ret = 0, error = "invalid sid" })
+ 		return
+ 	end
+ 
+-	local delete_subscribe_set = luci.sys.call("uci -q delete shadowsocksr." .. sid .. " 2>/dev/null")
++	local delete_subscribe_set = luci.sys.call("uci -q delete " .. luci.util.shellquote("shadowsocksr." .. sid) .. " 2>/dev/null")
+ 	if delete_subscribe_set ~= 0 then
+ 		luci.http.prepare_content("application/json")
+ 		luci.http.write_json({ ret = 0, error = "delete failed" })
+@@ -892,16 +1059,8 @@ function toggle_subscribe_item_enabled()
+ 		value = luci.http.formvalue("enabled") == "1" and "1" or "0"
+ 	end
+ 
+-	-- 参数校验
+-	if sid == "" then
+-		luci.http.status(400, "Bad Request")
+-		luci.http.prepare_content("application/json")
+-		luci.http.write_json({ ret = 0, error = "missing sid" })
+-		return
+-	end
+-
+-	-- 检查 sid 对应的 section 类型
+-	if uci:get("shadowsocksr", sid) ~= "server_subscribe_item" then
++	-- 参数校验：sid 白名单 + 只认订阅项
++	if not valid_sid(sid) or uci:get("shadowsocksr", sid) ~= "server_subscribe_item" then
+ 		luci.http.status(400, "Bad Request")
+ 		luci.http.prepare_content("application/json")
+ 		luci.http.write_json({ ret = 0, error = "invalid_sid" })
+@@ -924,11 +1083,9 @@ function toggle_subscribe_item_enabled()
+ 		value = value and trim(value) or ""
+ 	end
+ 
+-	-- 转义 value 中的单引号（避免破坏 uci 命令）
+-	local escaped_value = value:gsub("'", "'\\''")
+-
+-	-- 使用外部 uci 命令设置值
+-	local set_cmd = string.format("uci -q set shadowsocksr.%s.%s='%s'", sid, field, escaped_value)
++	-- 交给 shellquote 拼：手工 gsub 单引号虽然也能对，但容易在后续改动里写漏
++	local set_cmd = string.format("uci -q set %s",
++		luci.util.shellquote(string.format("shadowsocksr.%s.%s=%s", sid, field, value)))
+ 	local set_ret = luci.sys.call(set_cmd .. " >/dev/null 2>&1")
+ 	if set_ret ~= 0 then
+ 		luci.http.prepare_content("application/json")
+@@ -1100,19 +1257,83 @@ end
  function clash_groups()
  	local sid = luci.http.formvalue("sid")
  	local groups = {}
@@ -309,10 +392,64 @@ index c5b2984d..4450eb57 100644
  	})
  end
  
-@@ -1191,6 +1415,588 @@ function clash_reset_defaults()
+@@ -1131,7 +1352,7 @@ function clash_switch()
+ 		luci.http.write_json({success = false, message = "inactive"})
+ 		return
+ 	end
+-	local body = string.format('{"name":"%s"}', tostring(name):gsub('"', '\\"'))
++	local body = json.stringify({ name = tostring(name) })
+ 	local path = "/proxies/" .. urlencode(group)
+ 	local ret = clash_api_request(active_sid, "PUT", path, body)
+ 	luci.http.prepare_content("application/json")
+@@ -1191,6 +1412,561 @@ function clash_reset_defaults()
  	})
  end
  
++-- ---------------------------------------------------------------------------
++-- 重新生成运行时配置并热重载
++--
++-- 自定义节点组、手写规则、分流规则三个保存入口都要走这一套：
++--   merge（raw + overlay → config.yaml）→ append_client_policy_rules → PUT /configs
++-- 以前是各写一份，结果组保存把「热重载失败但已经重启」报成失败，规则保存却报成功。
++-- 统一放在这里，三个入口共用同一份语义。
++-- ---------------------------------------------------------------------------
++local function apply_clash_custom_rules(active_sid)
++	local workdir = CLASH_WORKDIR_ROOT .. active_sid
++	local runtime = workdir .. "/config.yaml"
++	local helper = string.format("/usr/bin/lua %s", luci.util.shellquote(CLASH_YAML_HELPER))
++
++	-- merge 成功时会把统计打到 stdout；失败（解析不了 YAML 等）时 stdout 为空
++	local stats = luci.sys.exec(string.format("%s merge %s %s %s 2>/dev/null",
++		helper,
++		luci.util.shellquote(workdir .. "/raw.yaml"),
++		luci.util.shellquote(workdir .. "/overlay.yaml"),
++		luci.util.shellquote(runtime)))
++	if not stats or stats == "" then
++		return { success = false, message = "regen_failed" }
++	end
++
++	luci.sys.call(string.format("%s append_client_policy_rules %s %s >/dev/null 2>&1",
++		helper, luci.util.shellquote(runtime), luci.util.shellquote(active_sid)))
++
++	-- 热重载：mihomo 原生接口，不重启进程、不重播连接
++	local ret = clash_api_request(active_sid, "PUT", "/configs?force=true",
++		json.stringify({ path = runtime }), 20)
++	local ok = ret ~= nil and ret.code ~= nil and ret.code >= 200 and ret.code < 300
++	local restarted = false
++	if not ok then
++		luci.sys.call("/etc/init.d/shadowsocksr restart >/dev/null 2>&1 &")
++		restarted = true
++	end
++
++	return {
++		success = ok or restarted,
++		restarted = restarted,
++		injected = tonumber(string.match(stats, "custom_rules=(%d+)")),
++		skipped = tonumber(string.match(stats, "custom_rules_skipped=(%d+)")),
++		code = ret and ret.code or nil
++	}
++end
++
 +-- ---------------------------------------------------------------------------
 +-- 自定义节点组
 +--
@@ -455,39 +592,8 @@ index c5b2984d..4450eb57 100644
 +	end
 +	write_custom_group_defs(defs)
 +
-+	-- 重新生成运行时配置，复用 init.d 的同两步（raw/overlay 已在原位）
-+	local workdir = CLASH_WORKDIR_ROOT .. active_sid
-+	local runtime = workdir .. "/config.yaml"
-+	local helper = string.format("/usr/bin/lua %s", luci.util.shellquote(CLASH_YAML_HELPER))
-+	local regen = luci.sys.call(string.format("%s merge %s %s %s >/dev/null 2>&1",
-+		helper,
-+		luci.util.shellquote(workdir .. "/raw.yaml"),
-+		luci.util.shellquote(workdir .. "/overlay.yaml"),
-+		luci.util.shellquote(runtime)))
-+	if regen ~= 0 then
-+		luci.http.prepare_content("application/json")
-+		luci.http.write_json({ success = false, message = "regen_failed" })
-+		return
-+	end
-+	luci.sys.call(string.format("%s append_client_policy_rules %s %s >/dev/null 2>&1",
-+		helper, luci.util.shellquote(runtime), luci.util.shellquote(active_sid)))
-+
-+	-- 热重载：mihomo 原生接口，不重启进程、不重播连接
-+	local body = string.format('{"path":"%s"}', runtime)
-+	local ret = clash_api_request(active_sid, "PUT", "/configs?force=true", body, 20)
-+	local ok = ret ~= nil and ret.code ~= nil and ret.code >= 200 and ret.code < 300
-+	local restarted = false
-+	if not ok then
-+		luci.sys.call("/etc/init.d/shadowsocksr restart >/dev/null 2>&1 &")
-+		restarted = true
-+	end
-+
 +	luci.http.prepare_content("application/json")
-+	luci.http.write_json({
-+		success = ok,
-+		restarted = restarted,
-+		code = ret and ret.code or nil
-+	})
++	luci.http.write_json(apply_clash_custom_rules(active_sid))
 +end
 +
 +-- ---------------------------------------------------------------------------
@@ -790,47 +896,6 @@ index c5b2984d..4450eb57 100644
 +	})
 +end
 +
-+-- 写入手写 / 分流规则文件后，重生成运行时 config.yaml 并热重载 Mihomo。
-+-- 用 exec 而不是 call：要把 merge 打印的 custom_rules/skipped 统计带回去。
-+local function apply_clash_custom_rules(active_sid)
-+	local workdir = CLASH_WORKDIR_ROOT .. active_sid
-+	local runtime = workdir .. "/config.yaml"
-+	local helper = string.format("/usr/bin/lua %s", luci.util.shellquote(CLASH_YAML_HELPER))
-+
-+	local stats = luci.sys.exec(string.format("%s merge %s %s %s 2>/dev/null",
-+		helper,
-+		luci.util.shellquote(workdir .. "/raw.yaml"),
-+		luci.util.shellquote(workdir .. "/overlay.yaml"),
-+		luci.util.shellquote(runtime)))
-+	if not stats or stats == "" then
-+		return { success = false, message = "regen_failed" }
-+	end
-+
-+	luci.sys.call(string.format("%s append_client_policy_rules %s %s >/dev/null 2>&1",
-+		helper, luci.util.shellquote(runtime), luci.util.shellquote(active_sid)))
-+
-+	local injected = tonumber(string.match(stats, "custom_rules=(%d+)"))
-+	local skipped = tonumber(string.match(stats, "custom_rules_skipped=(%d+)"))
-+
-+	-- 热重载：mihomo 原生接口，不重启进程、不重播连接
-+	local body = string.format('{"path":"%s"}', runtime)
-+	local ret = clash_api_request(active_sid, "PUT", "/configs?force=true", body, 20)
-+	local ok = ret ~= nil and ret.code ~= nil and ret.code >= 200 and ret.code < 300
-+	local restarted = false
-+	if not ok then
-+		luci.sys.call("/etc/init.d/shadowsocksr restart >/dev/null 2>&1 &")
-+		restarted = true
-+	end
-+
-+	return {
-+		success = ok or restarted,
-+		restarted = restarted,
-+		injected = injected,
-+		skipped = skipped,
-+		code = ret and ret.code or nil
-+	}
-+end
-+
 +function clash_custom_rules_save()
 +	local sid = luci.http.formvalue("sid")
 +	local active_sid = resolve_active_clash_sid(sid)
@@ -898,10 +963,10 @@ index c5b2984d..4450eb57 100644
  function clash_client_policies()
  	local sid = luci.http.formvalue("sid")
  	local active_sid = resolve_active_clash_sid(sid)
-diff --git a/luasrc/model/cbi/shadowsocksr/component.lua b/luasrc/model/cbi/shadowsocksr/component.lua
+diff --git a/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/component.lua b/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/component.lua
 index 3b65d12a..5073bdd7 100644
---- a/luasrc/model/cbi/shadowsocksr/component.lua
-+++ b/luasrc/model/cbi/shadowsocksr/component.lua
+--- a/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/component.lua
++++ b/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/component.lua
 @@ -12,11 +12,13 @@ s = m:section(SimpleSection)
  
  o = m:field(ListValue, "component_mirror", translate("Mirror URL"))
@@ -917,10 +982,10 @@ index 3b65d12a..5073bdd7 100644
  o.rmempty = false
  o.cfgvalue = function(self)
  	return m.uci:get_first("shadowsocksr", "global", "component_mirror") or "direct"
-diff --git a/luasrc/model/cbi/shadowsocksr/servers.lua b/luasrc/model/cbi/shadowsocksr/servers.lua
+diff --git a/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua b/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua
 index 7cb91b54..eb29f9c9 100644
---- a/luasrc/model/cbi/shadowsocksr/servers.lua
-+++ b/luasrc/model/cbi/shadowsocksr/servers.lua
+--- a/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua
++++ b/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/servers.lua
 @@ -597,6 +597,41 @@ if has_mihomo then
  	o:value("https://gist.githubusercontent.com/vernesong/4c27ed54ab2a5fedd9c4011389ac11ed/raw/lhie1_clash.ini", "lhie1")
  	o.rmempty = true
@@ -963,11 +1028,11 @@ index 7cb91b54..eb29f9c9 100644
  end
  
  s:append(cbi.Template("shadowsocksr/subscribe_schedule_compact"))
-diff --git a/luasrc/view/shadowsocksr/clash_groups_ui.htm b/luasrc/view/shadowsocksr/clash_groups_ui.htm
+diff --git a/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm b/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm
 new file mode 100644
 index 00000000..59de39d5
 --- /dev/null
-+++ b/luasrc/view/shadowsocksr/clash_groups_ui.htm
++++ b/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm
 @@ -0,0 +1,1493 @@
 +<%
 +-- ============================================================================
@@ -2462,10 +2527,10 @@ index 00000000..59de39d5
 +	};
 +})();
 +</script>
-diff --git a/luasrc/view/shadowsocksr/clash_main_panel.htm b/luasrc/view/shadowsocksr/clash_main_panel.htm
+diff --git a/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm b/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm
 index 9a0f8458..70cfe44c 100644
---- a/luasrc/view/shadowsocksr/clash_main_panel.htm
-+++ b/luasrc/view/shadowsocksr/clash_main_panel.htm
+--- a/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm
++++ b/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_main_panel.htm
 @@ -4,1124 +4,2209 @@ local clash_nodes = self.clash_nodes or {}
  local current_sid = self.map:get(section, "global_server") or "nil"
  -%>
@@ -5635,10 +5700,10 @@ index 9a0f8458..70cfe44c 100644
 +})();
 +</script>
  <%+cbi/valuefooter%>
-diff --git a/luasrc/view/shadowsocksr/clash_panel.htm b/luasrc/view/shadowsocksr/clash_panel.htm
+diff --git a/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm b/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm
 index 9d5cb765..379455e2 100644
---- a/luasrc/view/shadowsocksr/clash_panel.htm
-+++ b/luasrc/view/shadowsocksr/clash_panel.htm
+--- a/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm
++++ b/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_panel.htm
 @@ -1,102 +1,41 @@
  <%+header%>
  
@@ -5768,10 +5833,10 @@ index 9d5cb765..379455e2 100644
  })();
  //]]>
  </script>
-diff --git a/luasrc/view/shadowsocksr/component.htm b/luasrc/view/shadowsocksr/component.htm
+diff --git a/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm b/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm
 index e92608fb..2c7dcad1 100644
---- a/luasrc/view/shadowsocksr/component.htm
-+++ b/luasrc/view/shadowsocksr/component.htm
+--- a/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm
++++ b/luci-app-ssr-plus/luasrc/view/shadowsocksr/component.htm
 @@ -3,7 +3,7 @@
  	var componentMeta = {
  		mainprogram: {
@@ -5868,10 +5933,10 @@ index e92608fb..2c7dcad1 100644
  							</select>
  						</div>
  						<div class="component-select-item">
-diff --git a/po/templates/ssr-plus.pot b/po/templates/ssr-plus.pot
+diff --git a/luci-app-ssr-plus/po/templates/ssr-plus.pot b/luci-app-ssr-plus/po/templates/ssr-plus.pot
 index e4e5c69e..3513fdc8 100644
---- a/po/templates/ssr-plus.pot
-+++ b/po/templates/ssr-plus.pot
+--- a/luci-app-ssr-plus/po/templates/ssr-plus.pot
++++ b/luci-app-ssr-plus/po/templates/ssr-plus.pot
 @@ -3574,3 +3574,445 @@ msgstr ""
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client-config.lua:1957
  msgid "xudpProxyUDP443"
@@ -6318,10 +6383,10 @@ index e4e5c69e..3513fdc8 100644
 +#: applications/luci-app-ssr-plus/luasrc/view/shadowsocksr/clash_groups_ui.htm:706
 +msgid "Turn on \"Mihomo Smart Grouping and Auto Select\" on the Servers page first."
 +msgstr ""
-diff --git a/po/zh_Hans/ssr-plus.po b/po/zh_Hans/ssr-plus.po
+diff --git a/luci-app-ssr-plus/po/zh_Hans/ssr-plus.po b/luci-app-ssr-plus/po/zh_Hans/ssr-plus.po
 index 4fa0a0f4..95e92662 100644
---- a/po/zh_Hans/ssr-plus.po
-+++ b/po/zh_Hans/ssr-plus.po
+--- a/luci-app-ssr-plus/po/zh_Hans/ssr-plus.po
++++ b/luci-app-ssr-plus/po/zh_Hans/ssr-plus.po
 @@ -70,11 +70,11 @@ msgstr ""
  
  #: applications/luci-app-ssr-plus/luasrc/model/cbi/shadowsocksr/client.lua:226
@@ -7045,10 +7110,10 @@ index 4fa0a0f4..95e92662 100644
 -#~ msgstr "Naive ECH 配置列表（Base64）"
 +msgid "Turn on \"Mihomo Smart Grouping and Auto Select\" on the Servers page first."
 +msgstr "请先在「服务器节点」页面开启「Clash 自动切换」。"
-diff --git a/root/etc/init.d/shadowsocksr b/root/etc/init.d/shadowsocksr
-index 315c764f..1faa400c 100755
---- a/root/etc/init.d/shadowsocksr
-+++ b/root/etc/init.d/shadowsocksr
+diff --git a/luci-app-ssr-plus/root/etc/init.d/shadowsocksr b/luci-app-ssr-plus/root/etc/init.d/shadowsocksr
+index 315c764f..d4673a1b 100755
+--- a/luci-app-ssr-plus/root/etc/init.d/shadowsocksr
++++ b/luci-app-ssr-plus/root/etc/init.d/shadowsocksr
 @@ -601,6 +601,7 @@ clash_cache() {
  	[ "$(uci_get_by_name "$sid" type)" = "clash" ] || return 1
  	mkdir -p "$TMP_PATH" "$CLASH_CONFIG_DIR"
@@ -7210,7 +7275,7 @@ index 315c764f..1faa400c 100755
 +
 +	# 等 mihomo 的 external-controller 就绪
 +	while [ "$wait" -lt 20 ]; do
-+		if curl -s -o /dev/null -m 2 </dev/null -H "Authorization: Bearer $secret" "http://127.0.0.1:$CLASH_API_PORT/version"; then
++		if curl -sf -o /dev/null -m 2 </dev/null -H "Authorization: Bearer $secret" "http://127.0.0.1:$CLASH_API_PORT/version"; then
 +			break
 +		fi
 +		wait=$((wait + 1))
@@ -7224,7 +7289,7 @@ index 315c764f..1faa400c 100755
 +	while IFS="$(printf '\t')" read -r enc_group enc_target target; do
 +		[ -n "$enc_group" ] && [ -n "$target" ] || continue
 +		body="{\"name\":\"$(printf '%s' "$target" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')\"}"
-+		if curl -s -o /dev/null -m 5 </dev/null -X PUT \
++		if curl -sf -o /dev/null -m 5 </dev/null -X PUT \
 +			-H "Authorization: Bearer $secret" \
 +			-H "Content-Type: application/json" \
 +			-d "$body" \
@@ -7327,10 +7392,10 @@ index 315c764f..1faa400c 100755
  		;;
  	socks5)
  		if start_socks5_redir_with_ipt2socks "$GLOBAL_SERVER" "$tcp_port" "$threads"; then
-diff --git a/root/usr/share/shadowsocksr/clash_yaml.lua b/root/usr/share/shadowsocksr/clash_yaml.lua
+diff --git a/luci-app-ssr-plus/root/usr/share/shadowsocksr/clash_yaml.lua b/luci-app-ssr-plus/root/usr/share/shadowsocksr/clash_yaml.lua
 index 354b1968..c8ed1487 100644
---- a/root/usr/share/shadowsocksr/clash_yaml.lua
-+++ b/root/usr/share/shadowsocksr/clash_yaml.lua
+--- a/luci-app-ssr-plus/root/usr/share/shadowsocksr/clash_yaml.lua
++++ b/luci-app-ssr-plus/root/usr/share/shadowsocksr/clash_yaml.lua
 @@ -254,6 +254,537 @@ local function fill_empty_proxy_groups(doc)
  	return changed
  end
@@ -7921,10 +7986,10 @@ index 354b1968..c8ed1487 100644
  	return true
  end
  
-diff --git a/root/usr/share/shadowsocksr/shadowsocksr.config b/root/usr/share/shadowsocksr/shadowsocksr.config
+diff --git a/luci-app-ssr-plus/root/usr/share/shadowsocksr/shadowsocksr.config b/luci-app-ssr-plus/root/usr/share/shadowsocksr/shadowsocksr.config
 index 0810b885..64e1d564 100644
---- a/root/usr/share/shadowsocksr/shadowsocksr.config
-+++ b/root/usr/share/shadowsocksr/shadowsocksr.config
+--- a/luci-app-ssr-plus/root/usr/share/shadowsocksr/shadowsocksr.config
++++ b/luci-app-ssr-plus/root/usr/share/shadowsocksr/shadowsocksr.config
 @@ -30,6 +30,11 @@ config server_subscribe
  	option auto_update_day_time '2'
  	option auto_update_min_time '0'
@@ -7937,10 +8002,10 @@ index 0810b885..64e1d564 100644
  	option user_agent 'v2rayN/9.99'
  	option filter_words '过期/重置/套餐/剩余/网址/QQ群/官网/防失联/回国'
  
-diff --git a/root/usr/share/shadowsocksr/update_components.sh b/root/usr/share/shadowsocksr/update_components.sh
+diff --git a/luci-app-ssr-plus/root/usr/share/shadowsocksr/update_components.sh b/luci-app-ssr-plus/root/usr/share/shadowsocksr/update_components.sh
 index 0a08cca9..131b3066 100644
---- a/root/usr/share/shadowsocksr/update_components.sh
-+++ b/root/usr/share/shadowsocksr/update_components.sh
+--- a/luci-app-ssr-plus/root/usr/share/shadowsocksr/update_components.sh
++++ b/luci-app-ssr-plus/root/usr/share/shadowsocksr/update_components.sh
 @@ -2,7 +2,12 @@
  
  set -u

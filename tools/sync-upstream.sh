@@ -11,21 +11,21 @@
 #     3) 和我们改过的文件走三方合并，只有真正同行冲突才停下
 #
 # 版本号策略（PKG_RELEASE）—— 与上游 tag 一一对应，所以冲突时永远取我们的：
-#   <上游 release><两位本方修订序>：上游 r19 的第 1 版 = 1901，第 2 版 = 1902；
-#   上游升到 r20 则重新从 2001 起。必须是纯数字（apk 的 "-r" 后只接受整数）。
+#   两位数版本桶 + 两位本方修订序，桶随上游大版本线递增，号位被占用就 +1 不回退。
+#   编码细节见 Makefile 顶部注释；必须是纯数字（apk 的 "-r" 后只接受整数）。
 #
 # 用法：
-#   bash tools/sync-upstream.sh --status          查看当前基线与已拉取的上游 tag
-#   bash tools/sync-upstream.sh v196.20           同步到上游 v196.20
-#   bash tools/sync-upstream.sh --regen-patch v196.20
-#                                                 冲突解决并提交后，重生成补丁 + 推进基线
+#   bash tools/sync-upstream.sh --status              查看当前基线与已拉取的上游 tag
+#   bash tools/sync-upstream.sh <上游tag>             同步到该上游 tag
+#   bash tools/sync-upstream.sh --regen-patch <上游tag>
+#                                                     冲突解决并提交后，重生成补丁 + 推进基线
 #
 set -euo pipefail
 
 PKG_SUBDIR="luci-app-ssr-plus"           # 本包在上游仓库里的路径
 PKG_PATHS=(Makefile luasrc root po)      # 本仓库内属于「包本体」的路径（补丁只含这些）
 BASE_FILE=".upstream-base"               # 记录我们当前对齐的上游 tag
-DEFAULT_BASE="v196.19"
+DEFAULT_BASE = "v198.8"
 UPSTREAM_REMOTE="upstream"
 UPSTREAM_REPO="${UPSTREAM_REPO:-https://github.com/fw876/helloworld.git}"
 NS="refs/upstream-tags"                  # 上游 tag 存这里，不与本仓库自己的 v* 混
@@ -186,7 +186,8 @@ cmd_regen() {
   local tree
   tree="$(git rev-parse "${nref}:${PKG_SUBDIR}")"
   mkdir -p "$(dirname "$PATCH_OUT")"
-  git diff "$tree" HEAD -- "${PKG_PATHS[@]}" > "$PATCH_OUT"
+  git diff --src-prefix="a/${PKG_SUBDIR}/" --dst-prefix="b/${PKG_SUBDIR}/" \
+    "$tree" HEAD -- "${PKG_PATHS[@]}" > "$PATCH_OUT"
 
   local n; n="$(grep -c '^diff --git' "$PATCH_OUT" || true)"
   info "补丁已重写：${PATCH_OUT}（相对上游 ${new}，${n} 个文件）"

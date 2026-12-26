@@ -856,7 +856,7 @@ apply_clash_autoselect() {
 
 	# 等 mihomo 的 external-controller 就绪
 	while [ "$wait" -lt 20 ]; do
-		if curl -s -o /dev/null -m 2 </dev/null -H "Authorization: Bearer $secret" "http://127.0.0.1:$CLASH_API_PORT/version"; then
+		if curl -sf -o /dev/null -m 2 </dev/null -H "Authorization: Bearer $secret" "http://127.0.0.1:$CLASH_API_PORT/version"; then
 			break
 		fi
 		wait=$((wait + 1))
@@ -870,7 +870,7 @@ apply_clash_autoselect() {
 	while IFS="$(printf '\t')" read -r enc_group enc_target target; do
 		[ -n "$enc_group" ] && [ -n "$target" ] || continue
 		body="{\"name\":\"$(printf '%s' "$target" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')\"}"
-		if curl -s -o /dev/null -m 5 </dev/null -X PUT \
+		if curl -sf -o /dev/null -m 5 </dev/null -X PUT \
 			-H "Authorization: Bearer $secret" \
 			-H "Content-Type: application/json" \
 			-d "$body" \

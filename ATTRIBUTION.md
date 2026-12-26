@@ -11,8 +11,14 @@
 | 上游仓库 | `https://github.com/fw876/helloworld` |
 | 基线 tag | **v198.8** |
 | 基线 commit | `796672b`（luci-app-ssr-plus: bump version to v198.8） |
-| 包版本 | `luci-app-ssr-plus` `198-r2010`（上游 v198.8 为 `198-r8`）<br>版本号规则：`<上游 release><两位本方修订序>`；跨大版本时沿用现有前缀以保证单调递增。上游 v198.7 的第 1/2/3 版为 `2007` / `2008` / `2009`；v198.8 的号位 `2008` 已被占用，按单调递增顺延为 `2010`（v198.2 的第 1/2 版为 `2001` / `2002`） |
+| 包版本 | `luci-app-ssr-plus` `198-r2010` |
+| 上游包 release | 上游同 tag 自带 `198-r8` |
 | 许可证 | GPL-3.0（随仓库保留上游 `LICENSE` 原文，未改动） |
+
+版本号规则（`PKG_RELEASE`）：`<两位版本桶><两位本方修订序>`，纯数字。版本桶随上游
+大版本线递增（v196.x 用 `19`、v198.x 用 `20`），桶内按 `01`…`99` 顺序占号；同一基线上
+若又发了功能 / 翻译提交，号位继续 `+1`，绝不回退 —— 回退会让 `apk` / `opkg` 判定为
+「不是升级」而拒绝安装。当前号位是 `2010`，逐版沿革见 README 的版本对照表。
 
 上游 monorepo 里 `luci-app-ssr-plus/` 是一个子目录，本仓库把它**提升为仓库根**：
 
@@ -40,7 +46,7 @@
 | `afb3aaf` | 可选 IPv6 流量代理：nftables IPv6 TCP/UDP 规则、AAAA 地址集、国内 IPv6 地址库（默认关闭） |
 | `16617be` | 修复 legacy SS 订阅链接在 Xray 下的解析（整段 Base64 先解码再解析端点） |
 
-冲突裁决：`Makefile` 的 `PKG_RELEASE` 取我们的（同步当时为 `1901`，现为 `1906`）；`po/zh_Hans/ssr-plus.po`
+冲突裁决：`Makefile` 的 `PKG_RELEASE` 取我们的（编码规则见 §1）；`po/zh_Hans/ssr-plus.po`
 两边的新增条目都保留（我们的 Clash 面板文案 + 上游 IPv6/AnyTLS 文案）。
 
 ### ①–⑫ 本仓库的改动
@@ -277,7 +283,7 @@ Mihomo 面板新增「分流规则」页签：内置 8 个服务预设（`GEOSIT
 | `tools/build_preview.py` | 把面板模板渲染成可离线打开的预览页（含明暗主题） | 本项目自研 |
 | `tools/smoke_test.js` | jsdom 无头冒烟测试（25 项断言，可抓 `node --check` 抓不到的 TEXT 漏键 → 按钮显示 `undefined` 之类） | 本项目自研 |
 | `tools/inject_pkg.py` | 无源码注入工具：把改动注入别人预编译的 ipk/apk（`make-payload` / `show` / `apply`） | 本项目自研 |
-| `patches/` | 相对上游 v196.19 的统一 diff + 移植说明 | 本项目自研 |
+| `patches/` | 相对当前上游基线（见 §1）的统一 diff + 移植说明 | 本项目自研 |
 | `payload/` | 注入载荷（12 个文件 + manifest.json），接收方无需源码 | 本项目自研 |
 
 ## 4. 构建期下载的第三方二进制（不入库）

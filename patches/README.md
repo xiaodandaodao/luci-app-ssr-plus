@@ -13,14 +13,16 @@
 | **A. 源码补丁** `ssrplus-local-changes.patch` | 能拿到 helloworld 源码 | 源码树 + 打包环境 |
 | **B. 注入预编译包** `../payload/` + `../tools/inject_pkg.py` | **拿不到源码**（别人发布的闭源/预编译 ipk、apk） | 只要那个包本身 |
 
-两条路线产出的包，内容与从本项目源码直接构建的 `196-r1903` **完全一致**（见下文验证）。
+两条路线产出的包，内容与从本项目源码直接构建的同一基线包**完全一致**（见下文验证）。
 
 ---
 
 ## A. 源码补丁
 
-补丁相对 **上游 `fw876/helloworld` 的 tag `v196.19`** 生成，包含 14 个文件的改动
-（其中 `luasrc/view/shadowsocksr/clash_groups_ui.htm` 是新增文件）。
+补丁相对 **上游 `fw876/helloworld` 当前基线 tag `v198.8`** 生成，包含 14 个文件的改动
+（其中 `luasrc/view/shadowsocksr/clash_groups_ui.htm` 是新增文件；`Makefile` 与两个 `po`
+只在构建时用，不进包）。基线的真实来源永远是 `.upstream-base` 与
+[`../ATTRIBUTION.md`](../ATTRIBUTION.md) §1。
 
 ```bash
 cd /path/to/helloworld
@@ -36,7 +38,7 @@ patch -p1 < /path/to/ssrplus-local-changes.patch   # 没有 git 也能用
 ```bash
 cd /path/to/ssrplus-local-build
 ./build.py --src /path/to/helloworld --out ./out
-# 产物：luci-app-ssr-plus_196-r1x_all.ipk / luci-app-ssr-plus-196-r1x.apk + 中文语言包
+# 产物：luci-app-ssr-plus_198-r2010_all.ipk / luci-app-ssr-plus-198-r2010.apk + 中文语言包
 ```
 
 ### 补丁包含哪些改动
@@ -44,7 +46,7 @@ cd /path/to/ssrplus-local-build
 | 文件 | 作用 |
 |---|---|
 | `root/usr/share/shadowsocksr/clash_yaml.lua` | `inject_autoselect_groups()` 给每个 `select` 组生成 `url-test` 影子组（过滤 DIRECT/REJECT/伪节点），`write_autoselect_map()` 写映射表；原「智能地区分组」已下线 |
-| `luasrc/controller/shadowsocksr.lua` | 延迟测试等 RPC（自定义分组 CRUD 已于 1403 移除） |
+| `luasrc/controller/shadowsocksr.lua` | 延迟测试、自定义节点组、手写 / 分流规则的读写 RPC；删除类接口先过 `sid` 白名单再拼 shell |
 | `luasrc/view/shadowsocksr/clash_groups_ui.htm` | **新增**：策略组卡片流面板前端组件 |
 | `luasrc/view/shadowsocksr/clash_main_panel.htm` | 引入新组件、传入新接口地址 |
 | `luasrc/view/shadowsocksr/clash_panel.htm` | 同上（独立页面版） |
@@ -55,18 +57,18 @@ cd /path/to/ssrplus-local-build
 | `root/usr/share/shadowsocksr/shadowsocksr.config` | 新增选项的默认值 |
 | `po/zh_Hans/ssr-plus.po`、`po/templates/ssr-plus.pot` | 新增文案的中文翻译 |
 | `root/usr/share/shadowsocksr/update_components.sh` | 主程序在线升级源改指本仓库 Release；geo 升级前 `mkdir -p` 目标目录；`download_file` / `fetch_text` 增加 jsdelivr 与 GitHub 加速代理兜底；替换已失效的 `mirror.ghproxy.com` |
-| `Makefile` | `PKG_RELEASE` → `1904` |
+| `Makefile` | `PKG_RELEASE` → `2010`（编码规则见 `../ATTRIBUTION.md` §1） |
 
-> 补丁的目标是「把上游 v196.19 变成 1904」，所以除了本次的主程序源地址与下载兜底改动，也一并带上了
-> 早先的延迟可视化、自动切换与排障增强改动 —— 这些本来就是本项目相对上游的全部差异。
+> 补丁带的就是本项目相对上游的**全部**差异，目标版本见 `../ATTRIBUTION.md` §1 ——
+> 除了主程序在线升级源与下载兜底，还包括延迟可视化、自动切换、排障增强、自定义节点组
+> 与分流规则、安全加固等早先的改动。
 
 ### 换到别的上游版本
 
-补丁与 `v196.19` 严格对应。如果上游已经发了更新的版本（例如 `v196.20`），
-`controller` / `servers.lua` / `po` 这些文件很可能已经变了，补丁会有冲突。
-这种情况下**建议走路线 B**：注入是文件级替换，只要求目标包是 `arch=all` 的纯脚本包，
-对上游版本不敏感。若坚持用补丁，用 `git apply -3`（三方合并）处理冲突后，
-重点复核 `Makefile` 的 `PKG_RELEASE` 与 `po` 的重复条目。
+补丁与生成时的上游基线严格对应。上游一旦发新版本，`controller` / `servers.lua` / `po`
+这些文件很可能已经变了，补丁会冲突。这种情况**建议走路线 B**：注入是文件级替换，
+只要求目标包是 `arch=all` 的纯脚本包，对上游版本不敏感。若坚持用补丁，用 `git apply -3`
+（三方合并）处理冲突后，重点复核 `Makefile` 的 `PKG_RELEASE` 与 `po` 的重复条目。
 
 ---
 
@@ -85,8 +87,8 @@ python3 tools/inject_pkg.py make-payload \
     --out  payload/
 ```
 
-生成 `../payload/`：9 个文件（8 个进主包、1 个是编译好的 `.lmo` 语言包）+ `manifest.json`
-（含每个文件的安装路径、权限、sha256）。**这个目录可以直接发给别人**，
+生成 `../payload/`：13 个文件 = 12 个注入文件（11 个进主包、1 个是编译好的 `.lmo` 语言包）
++ `manifest.json`（含每个文件的安装路径、权限、sha256）。**这个目录可以直接发给别人**，
 对方不需要源码、不需要 helloworld 仓库、也不需要本项目的任何其他东西。
 
 想先看看会改哪些文件：
@@ -100,12 +102,12 @@ python3 tools/inject_pkg.py show --patch patches/ssrplus-local-changes.patch
 ```bash
 python3 tools/inject_pkg.py apply \
     --payload payload/ \
-    --pkg  luci-app-ssr-plus_196-r20_all.ipk \
-    --out  out/luci-app-ssr-plus_196-r20+sg.ipk
+    --pkg  luci-app-ssr-plus_198-r20_all.ipk \
+    --out  out/luci-app-ssr-plus_198-r20+sg.ipk
 ```
 
 * 自动识别 ipk / apk（按扩展名，兜底按魔数）
-* 自动按包名选对应的一套文件：主包 → 8 个脚本文件；`luci-i18n-ssr-plus-zh-cn` → `.lmo`
+* 自动按包名选对应的一套文件：主包 → 11 个脚本文件；`luci-i18n-ssr-plus-zh-cn` → `.lmo`
 * 语言包同样要注入一次，否则界面上的新按钮没有中文：
 
 ```bash
@@ -145,9 +147,9 @@ python3 tools/inject_pkg.py apply --payload payload/ \
 | 参数 | ipk | apk |
 |---|---|---|
 | 不加 | 沿用原版本号（推荐） | 沿用原版本号（推荐） |
-| `--version-suffix +sg1` | `196-r13+sg1` | ❌ 拒绝（apk 只接受 `<数字>[-r<整数>]`） |
-| `--version-suffix a` | `196-r13a` | `196a-r13`（单字母版本后缀） |
-| `--revision 1013` | `196-r1013` | `196-r1013` |
+| `--version-suffix +sg1` | `198-r2010+sg1` | ❌ 拒绝（apk 只接受 `<数字>[-r<整数>]`） |
+| `--version-suffix a` | `198-r2010a` | `198a-r2010`（单字母版本后缀） |
+| `--revision 1013` | `198-r1013` | `198-r1013` |
 
 apk 的版本号语法实测很严：`+sg` / `~sg` / `.sg1` / `-sg` 全部被 `apk mkpkg` 拒绝，
 只有「单个字母后缀」和「数字 revision」可行。不想动版本号就别加参数 ——
@@ -155,7 +157,10 @@ apk 的版本号语法实测很严：`+sg` / `~sg` / `.sg1` / `-sg` 全部被 `a
 
 ---
 
-## 验证记录（都做过实测，196-r1903）
+## 验证记录（实测于当时的基线 `v196.19` / `196-r1903`）
+
+> 下面是一次完整移植验证的原始记录，版本号保留当时的值；结论（两条路线产出的包与源码构建
+> 逐文件 sha 一致、可执行位正确）对后续每次重生成的补丁同样适用，重生成后按同样步骤复验即可。
 
 用**未打补丁的 `v196.19` 纯净源码树**构建出「官方基线包」（`196-r19`）作为靶子：
 

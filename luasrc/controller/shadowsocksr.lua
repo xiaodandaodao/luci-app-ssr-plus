@@ -60,6 +60,12 @@ local function trim(value)
 	return tostring(value or ""):gsub("^%s+", ""):gsub("%s+$", "")
 end
 
+-- uci 的命名节名（cfgXXXXXX）只含字母、数字和下划线。delete 类接口会把 sid
+-- 拼进 shell 命令，先过一遍白名单，别让 `;` 之类的东西混进去（也不接受 @type[0]）
+local function valid_sid(value)
+	return type(value) == "string" and value:match("^[%w_]+$") ~= nil
+end
+
 local function parse_nonnegative_int(value)
 	local number = tonumber(value)
 	if not number then
@@ -951,13 +957,13 @@ end
 function act_delete_node()
 	local sid = luci.http.formvalue("sid")
 
-	if not sid or sid == "" then
+	if not valid_sid(sid) or uci:get("shadowsocksr", sid) ~= "servers" then
 		luci.http.prepare_content("application/json")
-		luci.http.write_json({ ret = 0, error = "missing sid" })
+		luci.http.write_json({ ret = 0, error = "invalid sid" })
 		return
 	end
 
-	local del_cmd = luci.sys.call("uci -q delete shadowsocksr." .. sid)
+	local del_cmd = luci.sys.call("uci -q delete " .. luci.util.shellquote("shadowsocksr." .. sid))
 	if del_cmd ~= 0 then
 		luci.http.prepare_content("application/json")
 		luci.http.write_json({ ret = 0, error = "delete failed" })
@@ -1015,14 +1021,15 @@ end
 
 function delete_subscribe_item()
 	local sid = trim(luci.http.formvalue("sid"))
-	if sid == "" then
+	-- 只删订阅项：既挡住 `;` 这类注入，也避免误删 servers / global 等其它节
+	if not valid_sid(sid) or uci:get("shadowsocksr", sid) ~= "server_subscribe_item" then
 		luci.http.status(400, "Bad Request")
 		luci.http.prepare_content("application/json")
-		luci.http.write_json({ ret = 0, error = "missing sid" })
+		luci.http.write_json({ ret = 0, error = "invalid sid" })
 		return
 	end
 
-	local delete_subscribe_set = luci.sys.call("uci -q delete shadowsocksr." .. sid .. " 2>/dev/null")
+	local delete_subscribe_set = luci.sys.call("uci -q delete " .. luci.util.shellquote("shadowsocksr." .. sid) .. " 2>/dev/null")
 	if delete_subscribe_set ~= 0 then
 		luci.http.prepare_content("application/json")
 		luci.http.write_json({ ret = 0, error = "delete failed" })
@@ -1052,16 +1059,8 @@ function toggle_subscribe_item_enabled()
 		value = luci.http.formvalue("enabled") == "1" and "1" or "0"
 	end
 
-	-- 参数校验
-	if sid == "" then
-		luci.http.status(400, "Bad Request")
-		luci.http.prepare_content("application/json")
-		luci.http.write_json({ ret = 0, error = "missing sid" })
-		return
-	end
-
-	-- 检查 sid 对应的 section 类型
-	if uci:get("shadowsocksr", sid) ~= "server_subscribe_item" then
+	-- 参数校验：sid 白名单 + 只认订阅项
+	if not valid_sid(sid) or uci:get("shadowsocksr", sid) ~= "server_subscribe_item" then
 		luci.http.status(400, "Bad Request")
 		luci.http.prepare_content("application/json")
 		luci.http.write_json({ ret = 0, error = "invalid_sid" })
@@ -1084,11 +1083,9 @@ function toggle_subscribe_item_enabled()
 		value = value and trim(value) or ""
 	end
 
-	-- 转义 value 中的单引号（避免破坏 uci 命令）
-	local escaped_value = value:gsub("'", "'\\''")
-
-	-- 使用外部 uci 命令设置值
-	local set_cmd = string.format("uci -q set shadowsocksr.%s.%s='%s'", sid, field, escaped_value)
+	-- 交给 shellquote 拼：手工 gsub 单引号虽然也能对，但容易在后续改动里写漏
+	local set_cmd = string.format("uci -q set %s",
+		luci.util.shellquote(string.format("shadowsocksr.%s.%s=%s", sid, field, value)))
 	local set_ret = luci.sys.call(set_cmd .. " >/dev/null 2>&1")
 	if set_ret ~= 0 then
 		luci.http.prepare_content("application/json")
@@ -1355,7 +1352,7 @@ function clash_switch()
 		luci.http.write_json({success = false, message = "inactive"})
 		return
 	end
-	local body = string.format('{"name":"%s"}', tostring(name):gsub('"', '\\"'))
+	local body = json.stringify({ name = tostring(name) })
 	local path = "/proxies/" .. urlencode(group)
 	local ret = clash_api_request(active_sid, "PUT", path, body)
 	luci.http.prepare_content("application/json")
@@ -1413,6 +1410,51 @@ function clash_reset_defaults()
 		success = cleared,
 		reapplied = reapplied
 	})
+end
+
+-- ---------------------------------------------------------------------------
+-- 重新生成运行时配置并热重载
+--
+-- 自定义节点组、手写规则、分流规则三个保存入口都要走这一套：
+--   merge（raw + overlay → config.yaml）→ append_client_policy_rules → PUT /configs
+-- 以前是各写一份，结果组保存把「热重载失败但已经重启」报成失败，规则保存却报成功。
+-- 统一放在这里，三个入口共用同一份语义。
+-- ---------------------------------------------------------------------------
+local function apply_clash_custom_rules(active_sid)
+	local workdir = CLASH_WORKDIR_ROOT .. active_sid
+	local runtime = workdir .. "/config.yaml"
+	local helper = string.format("/usr/bin/lua %s", luci.util.shellquote(CLASH_YAML_HELPER))
+
+	-- merge 成功时会把统计打到 stdout；失败（解析不了 YAML 等）时 stdout 为空
+	local stats = luci.sys.exec(string.format("%s merge %s %s %s 2>/dev/null",
+		helper,
+		luci.util.shellquote(workdir .. "/raw.yaml"),
+		luci.util.shellquote(workdir .. "/overlay.yaml"),
+		luci.util.shellquote(runtime)))
+	if not stats or stats == "" then
+		return { success = false, message = "regen_failed" }
+	end
+
+	luci.sys.call(string.format("%s append_client_policy_rules %s %s >/dev/null 2>&1",
+		helper, luci.util.shellquote(runtime), luci.util.shellquote(active_sid)))
+
+	-- 热重载：mihomo 原生接口，不重启进程、不重播连接
+	local ret = clash_api_request(active_sid, "PUT", "/configs?force=true",
+		json.stringify({ path = runtime }), 20)
+	local ok = ret ~= nil and ret.code ~= nil and ret.code >= 200 and ret.code < 300
+	local restarted = false
+	if not ok then
+		luci.sys.call("/etc/init.d/shadowsocksr restart >/dev/null 2>&1 &")
+		restarted = true
+	end
+
+	return {
+		success = ok or restarted,
+		restarted = restarted,
+		injected = tonumber(string.match(stats, "custom_rules=(%d+)")),
+		skipped = tonumber(string.match(stats, "custom_rules_skipped=(%d+)")),
+		code = ret and ret.code or nil
+	}
 end
 
 -- ---------------------------------------------------------------------------
@@ -1557,39 +1599,8 @@ function clash_custom_group_save()
 	end
 	write_custom_group_defs(defs)
 
-	-- 重新生成运行时配置，复用 init.d 的同两步（raw/overlay 已在原位）
-	local workdir = CLASH_WORKDIR_ROOT .. active_sid
-	local runtime = workdir .. "/config.yaml"
-	local helper = string.format("/usr/bin/lua %s", luci.util.shellquote(CLASH_YAML_HELPER))
-	local regen = luci.sys.call(string.format("%s merge %s %s %s >/dev/null 2>&1",
-		helper,
-		luci.util.shellquote(workdir .. "/raw.yaml"),
-		luci.util.shellquote(workdir .. "/overlay.yaml"),
-		luci.util.shellquote(runtime)))
-	if regen ~= 0 then
-		luci.http.prepare_content("application/json")
-		luci.http.write_json({ success = false, message = "regen_failed" })
-		return
-	end
-	luci.sys.call(string.format("%s append_client_policy_rules %s %s >/dev/null 2>&1",
-		helper, luci.util.shellquote(runtime), luci.util.shellquote(active_sid)))
-
-	-- 热重载：mihomo 原生接口，不重启进程、不重播连接
-	local body = string.format('{"path":"%s"}', runtime)
-	local ret = clash_api_request(active_sid, "PUT", "/configs?force=true", body, 20)
-	local ok = ret ~= nil and ret.code ~= nil and ret.code >= 200 and ret.code < 300
-	local restarted = false
-	if not ok then
-		luci.sys.call("/etc/init.d/shadowsocksr restart >/dev/null 2>&1 &")
-		restarted = true
-	end
-
 	luci.http.prepare_content("application/json")
-	luci.http.write_json({
-		success = ok,
-		restarted = restarted,
-		code = ret and ret.code or nil
-	})
+	luci.http.write_json(apply_clash_custom_rules(active_sid))
 end
 
 -- ---------------------------------------------------------------------------
@@ -1890,47 +1901,6 @@ function clash_custom_rules()
 		rules = nixio.fs.readfile(CUSTOM_RULES_FILE) or "",
 		split_rules = split_rules
 	})
-end
-
--- 写入手写 / 分流规则文件后，重生成运行时 config.yaml 并热重载 Mihomo。
--- 用 exec 而不是 call：要把 merge 打印的 custom_rules/skipped 统计带回去。
-local function apply_clash_custom_rules(active_sid)
-	local workdir = CLASH_WORKDIR_ROOT .. active_sid
-	local runtime = workdir .. "/config.yaml"
-	local helper = string.format("/usr/bin/lua %s", luci.util.shellquote(CLASH_YAML_HELPER))
-
-	local stats = luci.sys.exec(string.format("%s merge %s %s %s 2>/dev/null",
-		helper,
-		luci.util.shellquote(workdir .. "/raw.yaml"),
-		luci.util.shellquote(workdir .. "/overlay.yaml"),
-		luci.util.shellquote(runtime)))
-	if not stats or stats == "" then
-		return { success = false, message = "regen_failed" }
-	end
-
-	luci.sys.call(string.format("%s append_client_policy_rules %s %s >/dev/null 2>&1",
-		helper, luci.util.shellquote(runtime), luci.util.shellquote(active_sid)))
-
-	local injected = tonumber(string.match(stats, "custom_rules=(%d+)"))
-	local skipped = tonumber(string.match(stats, "custom_rules_skipped=(%d+)"))
-
-	-- 热重载：mihomo 原生接口，不重启进程、不重播连接
-	local body = string.format('{"path":"%s"}', runtime)
-	local ret = clash_api_request(active_sid, "PUT", "/configs?force=true", body, 20)
-	local ok = ret ~= nil and ret.code ~= nil and ret.code >= 200 and ret.code < 300
-	local restarted = false
-	if not ok then
-		luci.sys.call("/etc/init.d/shadowsocksr restart >/dev/null 2>&1 &")
-		restarted = true
-	end
-
-	return {
-		success = ok or restarted,
-		restarted = restarted,
-		injected = injected,
-		skipped = skipped,
-		code = ret and ret.code or nil
-	}
 end
 
 function clash_custom_rules_save()
