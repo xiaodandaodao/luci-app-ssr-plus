@@ -278,10 +278,12 @@ Mihomo 面板新增「分流规则」页签：内置 8 个服务预设（`GEOSIT
 | `tools/build.py` | 在非 Linux 环境复刻 OpenWrt buildroot 的 ipk/apk 打包行为（`luci.mk` 安装规则 + `package.mk` 的 control/脚本模板），产物与源码树回环校验 | 本项目自研 |
 | `tools/deps.sh` | 现场获取 `po2lmo` 与 `apk-static` 两个外部二进制 | 本项目自研 |
 | `tools/sfh_hash.c` | **摘录自** `openwrt/luci` 的 `modules/luci-base/src/lib/lmo.c`（原作者 Paul Hsieh 的 hash 实现），单独成文件以摆脱 lemon 生成 `plural_formula.h` 的依赖 | Apache-2.0 |
-| `tools/verify.sh` | 一键静态校验（Lua / shell / PO / 模板 / jsdom 冒烟） | 本项目自研 |
+| `tools/verify.sh` | 一键静态校验（Lua / shell / PO / 模板 / jsdom 冒烟）+ 分流规则前后端两套测试 | 本项目自研 |
 | `tools/check_luci_template.py` | LuCI `.htm` 模板校验：按 LuCI parser 规则重建 Lua chunk 解析 + 抽出 `<script>` 用 node 校验 JS | 本项目自研 |
 | `tools/build_preview.py` | 把面板模板渲染成可离线打开的预览页（含明暗主题） | 本项目自研 |
 | `tools/smoke_test.js` | jsdom 无头冒烟测试（25 项断言，可抓 `node --check` 抓不到的 TEXT 漏键 → 按钮显示 `undefined` 之类） | 本项目自研 |
+| `tools/split_rules_test.js` | 分流规则页签交互测试（jsdom + 真实模板 harness）：启停、排序、拖动、增删、页签切换不丢改动 | 本项目自研 |
+| `tools/split_rules_backend_test.py` | 分流规则后端逻辑测试（lupa 加载真实控制器，stub 掉 luci/uci）：规整、落盘、旧标记段迁移、注入顺序 | 本项目自研 |
 | `tools/inject_pkg.py` | 无源码注入工具：把改动注入别人预编译的 ipk/apk（`make-payload` / `show` / `apply`） | 本项目自研 |
 | `patches/` | 相对当前上游基线（见 §1）的统一 diff + 移植说明 | 本项目自研 |
 | `payload/` | 注入载荷（12 个文件 + manifest.json），接收方无需源码 | 本项目自研 |

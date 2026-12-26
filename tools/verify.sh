@@ -122,6 +122,29 @@ else
   warn "未安装 node，跳过预览与冒烟测试"
 fi
 
+# --------------------------------- 6) 分流规则：前端交互 + 后端逻辑（两套独立测试）
+# 这两套测试一直在仓库里，但以前没人调，改坏了也不会红；接进 verify 才算真校验。
+info "分流规则（前端 jsdom + 后端 lupa）"
+if [ -n "$NODE_BIN" ] && [ -d tools/node_modules/jsdom ]; then
+  if python3 tools/build_splitrules_harness.py >/dev/null 2>&1 \
+     && NODE_PATH="$REPO/tools/node_modules" "$NODE_BIN" tools/split_rules_test.js; then
+    ok "分流规则前端测试通过"
+  else
+    bad "分流规则前端测试失败"
+  fi
+else
+  warn "缺 node / jsdom，跳过分流规则前端测试"
+fi
+if python3 -c 'import lupa' >/dev/null 2>&1; then
+  if python3 tools/split_rules_backend_test.py; then
+    ok "分流规则后端测试通过"
+  else
+    bad "分流规则后端测试失败"
+  fi
+else
+  warn "缺 lupa，跳过分流规则后端测试（pip install lupa）"
+fi
+
 echo
 if [ "$fail" -eq 0 ]; then
   printf '\033[32m全部通过\033[0m（%d 项）\n' "$pass"
