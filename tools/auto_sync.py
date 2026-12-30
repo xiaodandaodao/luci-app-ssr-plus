@@ -42,7 +42,7 @@ UPSTREAM_API = os.environ.get("UPSTREAM_API", "fw876/helloworld")
 PKG_SUBDIR = "luci-app-ssr-plus"        # 本包在上游 monorepo 里的路径
 PKG_PATHS = ["Makefile", "luasrc", "root", "po"]   # 属于「包本体」的路径，补丁只含这些
 BASE_FILE = ".upstream-base"
-DEFAULT_BASE = "v198.8"
+DEFAULT_BASE = "v198.9"
 NS = "refs/upstream-tags"               # 上游 tag 存这里，不与本仓库自己的 v* 混
 PATCH_OUT = "patches/ssrplus-local-changes.patch"
 PAYLOAD_OUT = "payload"
@@ -426,7 +426,7 @@ PATCH_BASE = re.compile(r"(?m)^(补丁相对 \*\*上游 `fw876/helloworld` 当�
 # 「当前号位」与补丁表里的 PKG_RELEASE 只写数字，不走 198-rN 全串替换，单列两条
 CURRENT_RELEASE_TXT = re.compile(r"(当前号位是 `)\d+(`)")
 PATCH_RELEASE_ROW = re.compile(r"(?m)^(\| `Makefile` \| `PKG_RELEASE` → `)\d+(?=`)")
-# apk 的单字母后缀示例（198a-r2011）不匹配 198-rN 全串，单独兜一下
+# apk 的单字母后缀示例（198a-r2012）不匹配 198-rN 全串，单独兜一下
 APK_LETTER_REL = re.compile(r"(\b\d{3}[a-z]-r)\d+")
 # 两个脚本各有一份「基线兜底值」，只在 .upstream-base 缺失时用得上，但一样会过期
 SH_DEFAULT_BASE = re.compile(r'(?m)^DEFAULT_BASE="[^"]*"$')
@@ -484,10 +484,10 @@ def refresh_docs(old_base, new_base, old_release, new_release):
             if rel == "ATTRIBUTION.md" and not n:
                 missing.append("%s:上游包 release 行" % rel)
 
-        # 4) 版本徽章 badge/version-198--r2011（Markdown 里的双横线是 shields 的转义形式）
+        # 4) 版本徽章 badge/version-198--r2012（Markdown 里的双横线是 shields 的转义形式）
         txt = README_BADGE_VER.sub("version-%s--r%s" % (pkg_version, new_release), txt)
 
-        # 5) 包版本串：`198-r2011`、`luci-app-ssr-plus_198-r2011_all.ipk`、`198-r2011+sg1` 都能命中
+        # 5) 包版本串：`198-r2012`、`luci-app-ssr-plus_198-r2012_all.ipk`、`198-r2012+sg1` 都能命中
         txt = txt.replace(old_pkg, new_pkg)
         txt = CURRENT_RELEASE_TXT.sub(lambda m: m.group(1) + new_release + m.group(2), txt)
         txt = PATCH_RELEASE_ROW.sub(lambda m: m.group(1) + new_release, txt)
