@@ -25,7 +25,7 @@ set -euo pipefail
 PKG_SUBDIR="luci-app-ssr-plus"           # 本包在上游仓库里的路径
 PKG_PATHS=(Makefile luasrc root po)      # 本仓库内属于「包本体」的路径（补丁只含这些）
 BASE_FILE=".upstream-base"               # 记录我们当前对齐的上游 tag
-DEFAULT_BASE = "v198.9"
+DEFAULT_BASE="v198.9"
 UPSTREAM_REMOTE="upstream"
 UPSTREAM_REPO="${UPSTREAM_REPO:-https://github.com/fw876/helloworld.git}"
 NS="refs/upstream-tags"                  # 上游 tag 存这里，不与本仓库自己的 v* 混
